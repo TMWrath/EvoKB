@@ -4,9 +4,11 @@ EvoKB is an Android keyboard designed for private, on-device typing. It pairs lo
 
 ## Make the keyboard yours
 
-![Three illustrated EvoKB color studies: a paper palette, bordered violet keys, and mint action keys](media/theme-studies.gif)
+| Globals | Key Style | Effects |
+| --- | --- | --- |
+| ![EvoKB’s native keyboard preview and background picker](media/native-theme.jpg) | ![The Key Style Editor and its selectable symbol keys](media/native-keys.jpg) | ![EvoKB’s Effects tab with Blood and Ares controls](media/native-effects.jpg) |
 
-Start with one style for the whole keyboard, then make the keys you reach for stand out. For example, keep letter keys quiet, give **Enter** a contrasting fill, and set a different color for when a key is pressed. The loop above illustrates palette ideas; it isn’t a recording or a set of bundled presets.
+These are captures from EvoKB running on Android. The keyboard above the controls is the app’s own live preview. Open **Theme → Globals** to change the canvas, **Key Style** to style a particular key, or **Effects** to choose how a key reacts when released.
 
 | Customize | What you can change |
 | --- | --- |
