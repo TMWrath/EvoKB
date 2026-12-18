@@ -4,7 +4,7 @@ EvoKB is an Android keyboard designed for private, on-device typing. It pairs lo
 
 ## Input, Layout and Theme
 
-| Input | Layout · General | Theme · Globals |
+| Input | Layout | Theme |
 | --- | --- | --- |
 | ![Input settings with spacebar actions, swipe typing and autocorrect](media/settings-input.jpg) | ![General layout settings for keyboard height, letter height and row spacing](media/settings-layout.jpg) | ![Global theme settings for the keyboard background and cursor lens](media/settings-theme.jpg) |
 
