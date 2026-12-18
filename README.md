@@ -33,6 +33,12 @@ Captured on Android by opening **Test → Test Keyboard**.
 
 Same layout, opposite palettes: both keep the four-button toolbar, suggestions, number row, and navigation arrows. Key effects are off.
 
+## Symbol organization
+
+The Symbols panel groups punctuation, brackets, currency, and other marks by category. Scroll through them without losing the pinned number row or the bottom controls. Choose vertical or horizontal swipes in the symbol-key settings.
+
+![Scrolling through symbol categories with the number row and bottom controls pinned](media/scrollable-symbols.gif)
+
 ## Presets and saved setups
 
 Open **Presets** from the side menu. **Built-in Presets** lets you preview a ready-made layout before applying it. Under **Saved Setups**, tap **Save current setup** to keep your current layout, features, and theme together so you can switch back later. You can also import and export setups.
