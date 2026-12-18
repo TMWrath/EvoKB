@@ -25,6 +25,34 @@ These are captures from EvoKB running on Android. The keyboard above the control
 | **Red · Terminal shortcuts** | **Dark forest green · Navigation arrows** |
 | ![Red keyboard with separate terminal shortcut row](media/terminal-red.png) | ![Forest green keyboard with four navigation arrows](media/arrows-forest.png) |
 
+| Pure Black | Pure White |
+| --- | --- |
+| ![Black keys with white lettering](media/theme-showcase/pure-black.png) | ![White keys with black lettering](media/theme-showcase/pure-white.png) |
+
+Same layout, opposite palettes: both keep the four-button toolbar, suggestions, number row, and navigation arrows. Key effects are off.
+
+## Theming showcase
+
+These recordings show three native key effects as words are tapped in EvoKB’s Test screen.
+
+### Dexter · Blood
+
+Blood-red lettering on white keys as “tonight’s the night” is typed. [Watch the MP4](media/theme-showcase/tonights-the-night.mp4).
+
+![Dexter · Blood typing demonstration](media/theme-showcase/tonights-the-night.gif)
+
+### Cyberpunk Neon · Signal Loss
+
+Cyan lettering and hot-pink outlines glitch as “signal lost” is typed. [Watch the MP4](media/theme-showcase/signal-loss.mp4).
+
+![Cyberpunk Neon · Signal Loss typing demonstration](media/theme-showcase/signal-loss.gif)
+
+### Gamer RGB · RGB Lyfe
+
+Rainbow lettering cycles across black keys while typing “ready player one.” [Watch the MP4](media/theme-showcase/gamer-rgb.mp4).
+
+![Gamer RGB · RGB Lyfe typing demonstration](media/theme-showcase/gamer-rgb.gif)
+
 ## Local notes and keyboard calibration
 
 <img src="media/view-1.jpg" alt="Empty local notes screen" width="340"> <img src="media/view-2.jpg" alt="Setup walkthrough and adaptive touch settings" width="340">
