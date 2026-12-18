@@ -33,6 +33,14 @@ Captured on Android by opening **Test → Test Keyboard**.
 
 Same layout, opposite palettes: both keep the four-button toolbar, suggestions, number row, and navigation arrows. Key effects are off.
 
+## Presets and saved setups
+
+Open **Presets** from the side menu. **Built-in Presets** lets you preview a ready-made layout before applying it. Under **Saved Setups**, tap **Save current setup** to keep your current layout, features, and theme together so you can switch back later. You can also import and export setups.
+
+| Built-in Presets | Saved Setups |
+| --- | --- |
+| ![Blank Slate keyboard preview and Apply button in Built-in Presets](media/presets-built-in.png) | ![Saved Setups showing My Setup and controls to save, import, or export setups](media/presets-saved.png) |
+
 ## Tools
 
 Open **Tools** in the side menu to manage your dictionary, notes, clipboard, and calculator history.
