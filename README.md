@@ -33,6 +33,14 @@ Captured on Android by opening **Test → Test Keyboard**.
 
 Same layout, opposite palettes: both keep the four-button toolbar, suggestions, number row, and navigation arrows. Key effects are off.
 
+## Tools
+
+Open **Notes** or **Calc** from the keyboard’s Action bar without leaving the field you’re typing in.
+
+| Notes | Calculator |
+| --- | --- |
+| ![Notes panel with New and Manage controls](media/tool-notes.png) | ![Calculator showing 4 × 8 = 32 with an Insert button](media/tool-calculator.png) |
+
 ## Theming showcase
 
 These recordings show three native key effects as words are tapped in EvoKB’s Test screen.
