@@ -19,11 +19,13 @@ The keyboard preview is hidden in these Android captures. Tap **Show keyboard pr
 
 ## Keyboard setup gallery
 
-| Black · Action bar | White · Suggestions |
+Captured on Android by opening **Test → Test Keyboard**.
+
+| Black · Action bar | White |
 | --- | --- |
-| ![Black keyboard with Clip action](media/action-black.png) | ![White keyboard with suggestion strip](media/suggestions-white.png) |
-| **Red · Terminal shortcuts** | **Dark forest green · Navigation arrows** |
-| ![Red keyboard with separate terminal shortcut row](media/terminal-red.png) | ![Forest green keyboard with four navigation arrows](media/arrows-forest.png) |
+| ![Black keyboard with Clip action](media/action-black.png) | ![White QWERTY keyboard](media/suggestions-white.png) |
+| **Red** | **Dark forest green · Navigation arrows** |
+| ![Red QWERTY keyboard](media/terminal-red.png) | ![Forest green keyboard with four navigation arrows](media/arrows-forest.png) |
 
 | Pure Black | Pure White |
 | --- | --- |
