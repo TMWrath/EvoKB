@@ -35,11 +35,11 @@ Same layout, opposite palettes: both keep the four-button toolbar, suggestions, 
 
 These recordings show three native key effects as words are tapped in EvoKB’s Test screen.
 
-### Dexter · Blood
+### Blood
 
 Blood-red lettering on white keys as “tonight’s the night” is typed. [Watch the MP4](media/theme-showcase/tonights-the-night.mp4).
 
-![Dexter · Blood typing demonstration](media/theme-showcase/tonights-the-night.gif)
+![Blood typing demonstration](media/theme-showcase/tonights-the-night.gif)
 
 ### Cyberpunk Neon · Signal Loss
 
