@@ -17,6 +17,14 @@ These are captures from EvoKB running on Android. The keyboard above the control
 | **Keyboard backdrop** | Use a solid color or an image. Adjust the image’s scale, position, blur and color overlay. |
 | **Rows and effects** | Style the number and arrow rows, distinguish the suggestion bar, or add an animated effect such as RGB Keys or Signal Loss. |
 
+## Keyboard setup gallery
+
+| Black · Action bar | White · Suggestions |
+| --- | --- |
+| ![Black keyboard with Clip action](media/action-black.png) | ![White keyboard with suggestion strip](media/suggestions-white.png) |
+| **Red · Terminal shortcuts** | **Dark forest green · Navigation arrows** |
+| ![Red keyboard with separate terminal shortcut row](media/terminal-red.png) | ![Forest green keyboard with four navigation arrows](media/arrows-forest.png) |
+
 ## Local notes and keyboard calibration
 
 <img src="media/view-1.jpg" alt="Empty local notes screen" width="340"> <img src="media/view-2.jpg" alt="Setup walkthrough and adaptive touch settings" width="340">
