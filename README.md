@@ -41,6 +41,12 @@ Open **Notes** or **Calc** from the keyboard’s Action bar without leaving the 
 | --- | --- |
 | ![Notes panel with New and Manage controls](media/tool-notes.png) | ![Calculator showing 4 × 8 = 32 with an Insert button](media/tool-calculator.png) |
 
+### Personal Dictionary
+
+Open **Dictionary** from EvoKB’s menu to save words or phrases you type often. With **Suggest my dictionary** on, matching entries appear in the keyboard’s suggestion bar as you type.
+
+<img src="media/tool-personal-dictionary.png" alt="Personal Dictionary with suggestions enabled, a field for adding a word or phrase, and an empty saved entries list" width="360">
+
 ## Theming showcase
 
 These recordings show three native key effects as words are tapped in EvoKB’s Test screen.
