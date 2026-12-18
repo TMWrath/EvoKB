@@ -39,6 +39,16 @@ The Symbols panel groups punctuation, brackets, currency, and other marks by cat
 
 ![Scrolling through symbol categories with the number row and bottom controls pinned](media/scrollable-symbols.gif)
 
+## Emoji search
+
+Browse 1,914 emoji across 98 categories, or tap the pinned search field and type a word like `heart`. Search runs on your device. Only the emoji you pick go into your message.
+
+| Browse categories | Search with EvoKB | Hide keys |
+|:---:|:---:|:---:|
+| ![Emoji grouped under Smiling Faces and Affectionate Faces](media/emoji-categories.png) | ![Typing heart with matching emoji above the keyboard](media/emoji-search.png) | ![The same heart search with the keys hidden and more results visible](media/emoji-results.png) |
+
+Tap **Hide keys** to see more matches without losing your search. Pick several emoji in a row, or tap the search field again to edit the word.
+
 ## Presets and saved setups
 
 Open **Presets** from the side menu. **Built-in Presets** lets you preview a ready-made layout before applying it. Under **Saved Setups**, tap **Save current setup** to keep your current layout, features, and theme together so you can switch back later. You can also import and export setups.
