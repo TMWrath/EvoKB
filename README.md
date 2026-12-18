@@ -2,13 +2,13 @@
 
 EvoKB is an Android keyboard designed for private, on-device typing. It pairs local dictation and proofreading with a grouped symbol picker whose keys stay in predictable positions.
 
-## Make the keyboard yours
+## Input, Layout and Theme
 
-| Globals | Key Style | Effects |
+| Input | Layout · General | Theme · Globals |
 | --- | --- | --- |
-| ![EvoKB’s native keyboard preview and background picker](media/native-theme.jpg) | ![The Key Style Editor and its selectable symbol keys](media/native-keys.jpg) | ![EvoKB’s Effects tab with Blood and Ares controls](media/native-effects.jpg) |
+| ![Input settings with spacebar actions, swipe typing and autocorrect](media/settings-input.jpg) | ![General layout settings for keyboard height, letter height and row spacing](media/settings-layout.jpg) | ![Global theme settings for the keyboard background and cursor lens](media/settings-theme.jpg) |
 
-These are captures from EvoKB running on Android. The keyboard above the controls is the app’s own live preview. Open **Theme → Globals** to change the canvas, **Key Style** to style a particular key, or **Effects** to choose how a key reacts when released.
+The keyboard preview is hidden in these Android captures. Tap **Show keyboard preview** to see how a change looks as you edit.
 
 | Customize | What you can change |
 | --- | --- |
