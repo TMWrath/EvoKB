@@ -41,13 +41,11 @@ The Symbols panel groups punctuation, brackets, currency, and other marks by cat
 
 ## Emoji search
 
-Browse 1,914 emoji across 98 categories, or tap the pinned search field and type a word like `heart`. Search runs on your device. Only the emoji you pick go into your message.
+Browse 1,914 emoji across 98 categories or search offline by typing a word like `heart`.
 
-| Browse categories | Search with EvoKB | Hide keys |
-|:---:|:---:|:---:|
-| ![Emoji grouped under Smiling Faces and Affectionate Faces](media/emoji-categories.png) | ![Typing heart with matching emoji above the keyboard](media/emoji-search.png) | ![The same heart search with the keys hidden and more results visible](media/emoji-results.png) |
-
-Tap **Hide keys** to see more matches without losing your search. Pick several emoji in a row, or tap the search field again to edit the word.
+| Browse | Search |
+|:---:|:---:|
+| ![Emoji grouped under Smiling Faces and Affectionate Faces](media/emoji-categories.png) | ![Typing heart with matching emoji above the keyboard](media/emoji-search.png) |
 
 ## Presets and saved setups
 
