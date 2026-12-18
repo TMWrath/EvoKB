@@ -35,17 +35,23 @@ Same layout, opposite palettes: both keep the four-button toolbar, suggestions, 
 
 ## Tools
 
+Open **Tools** in the side menu to manage your dictionary, notes, clipboard, and calculator history.
+
+| Personal Dictionary | Notes |
+| --- | --- |
+| ![Dictionary tab with word and phrase suggestions enabled](media/tools-dictionary.png) | ![Notes tab with the New Note button](media/tools-notes.png) |
+| **Clipboard** | **Calculator History** |
+| ![Clipboard tab with separate Unstarred and Starred lists](media/tools-clipboard.png) | ![Calculator History showing a saved calculation](media/tools-history.png) |
+
+Use **⋮ → Select multiple** to check items in the current list. **Delete** appears in the same menu once items are checked. Starred clipboard clips are protected.
+
+### On the keyboard
+
 Open **Notes** or **Calc** from the keyboard’s Action bar without leaving the field you’re typing in.
 
 | Notes | Calculator |
 | --- | --- |
 | ![Notes panel with New and Manage controls](media/tool-notes.png) | ![Calculator showing 4 × 8 = 32 with an Insert button](media/tool-calculator.png) |
-
-### Personal Dictionary
-
-Open **Dictionary** from EvoKB’s menu to save words or phrases you type often. With **Suggest my dictionary** on, matching entries appear in the keyboard’s suggestion bar as you type.
-
-<img src="media/tool-personal-dictionary.png" alt="Personal Dictionary with suggestions enabled, a field for adding a word or phrase, and an empty saved entries list" width="360">
 
 ## Theming showcase
 
