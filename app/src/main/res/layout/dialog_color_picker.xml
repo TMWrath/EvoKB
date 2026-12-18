@@ -3,8 +3,14 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="@drawable/dk_card_modern"
-    android:padding="16dp">
+    android:paddingBottom="4dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="6dp"
+        android:text="@string/color_picker_current_color"
+        android:textSize="14sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -18,14 +24,7 @@
             android:layout_height="42dp"
             android:background="#FFD33333" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="42dp"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="12dp"
-            android:text="@string/color_picker_current_color"
-            android:textColor="@color/dk_text_primary"
-            android:textSize="16sp" />
+
 
         <EditText
             android:id="@+id/color_picker_hex_input"
@@ -37,7 +36,8 @@
             android:singleLine="true"
             android:textColor="@color/dk_text_primary"
             android:textColorHint="@color/dk_text_secondary"
-            android:textSize="18sp"
+            android:textSize="15sp"
+            android:fontFamily="monospace"
             android:background="@drawable/dk_input_modern" />
 
         <Button

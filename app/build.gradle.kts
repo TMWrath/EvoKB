@@ -30,8 +30,8 @@ android {
         applicationId = "com.tmwrath.evokb"
         minSdk = 24
         targetSdk = 35
-        versionCode = 10099
-        versionName = "1.0.99"
+        versionCode = 10102
+        versionName = "1.0.102-beta.1"
     }
 
     buildTypes {

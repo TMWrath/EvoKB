@@ -77,7 +77,12 @@ class MainActivity : AppCompatActivity() {
 
     // Strong reference required: SharedPreferences holds listeners weakly.
     // Debounced: seekbars write prefs on every tick and the refresh reloads the theme.
-    private val inputPreviewRefreshRunnable = Runnable { refreshInputActionPreview() }
+    private lateinit var settingsAppearance: SettingsAppearance
+    internal val editorPalette get() = settingsAppearance.palette
+    private val inputPreviewRefreshRunnable = Runnable {
+        refreshInputActionPreview()
+        settingsAppearance.refresh()
+    }
     private val inputPreviewPrefsListener =
         android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
             window.decorView.removeCallbacks(inputPreviewRefreshRunnable)
@@ -197,6 +202,8 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, FeatureGuideActivity::class.java))
         }
 
+        settingsAppearance = SettingsAppearance(findViewById(R.id.drawer_layout))
+        settingsAppearance.refresh()
         setupInputActionPreview()
         // Keep the Input preview live: any keyboard pref or theme change repaints it.
         KeyboardPrefs.registerChangeListener(this, inputPreviewPrefsListener)
@@ -464,6 +471,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        settingsAppearance.refresh()
         updateCalibrationStatus()
         refreshInputActionPreview()
         findViewById<SwitchCompat>(R.id.sw_debug_mode).isChecked = DebugPrefs.isDebugMode(this)
@@ -1173,6 +1181,7 @@ class MainActivity : AppCompatActivity() {
         KeyboardPrefs.unregisterChangeListener(this, inputPreviewPrefsListener)
         com.tmwrath.evokb.theme.KeyboardThemeStore.unregisterChangeListener(this, inputPreviewPrefsListener)
         window.decorView.removeCallbacks(inputPreviewRefreshRunnable)
+        if (::settingsAppearance.isInitialized) settingsAppearance.close()
         super.onDestroy()
     }
 

@@ -4,7 +4,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.ColorDrawable
+import androidx.core.graphics.ColorUtils
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -48,6 +48,7 @@ class ThemeEditorController(
     @Suppress("UNCHECKED_CAST")
     private fun <T : View> findViewById(id: Int): T = activity.findViewById(id)
     private val layoutInflater get() = activity.layoutInflater
+    private val editorPalette get() = (activity as MainActivity).editorPalette
     private val evokbSymbolsTypeface: Typeface by lazy(LazyThreadSafetyMode.NONE) {
         runCatching { Typeface.createFromAsset(activity.assets, "fonts/evokb_symbols.ttf") }
             .getOrElse { Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD) }
@@ -78,7 +79,6 @@ class ThemeEditorController(
         var applied = false
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(14), dp(16), dp(8))
         }
 
         val previewView = KeyboardView(this).apply {
@@ -121,14 +121,7 @@ class ThemeEditorController(
         container.addView(hint)
 
         val controls = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val scroll = ScrollView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                dp(220)
-            )
-            addView(controls)
-        }
-        container.addView(scroll)
+        container.addView(controls)
 
         fun updatePreview(next: KeyboardTheme) {
             draft = next
@@ -238,28 +231,22 @@ class ThemeEditorController(
             initial = draft.keyboardBackgroundOverlayOpacity.coerceIn(0, 100)
         ) { progress -> draft.copy(keyboardBackgroundOverlayOpacity = progress.coerceIn(0, 100)) }
 
-        val dialog = AlertDialog.Builder(activity)
-            .setTitle(R.string.theme_background_editor_title)
-            .setView(container)
-            .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.theme_background_editor_apply) { _, _ ->
-                applied = true
-                theme = draft
-                saveThemeAndRefresh()
-                refreshKeyboardBackgroundValue()
-                refreshSelectedControls()
-                Toast.makeText(this, R.string.theme_background_image_selected, Toast.LENGTH_SHORT).show()
-            }
-            .create()
+        val dialog = editorDialog(activity,editorPalette,getString(R.string.theme_background_editor_title),
+            container,R.string.theme_background_editor_apply) {
+            applied = true
+            theme = draft
+            saveThemeAndRefresh()
+            refreshKeyboardBackgroundValue()
+            refreshSelectedControls()
+            Toast.makeText(this, R.string.theme_background_image_selected, Toast.LENGTH_SHORT).show()
+        }
         dialog.setOnDismissListener {
             previewView.clearBackgroundImageCache()
-            if (!applied) {
+            if (!applied && initialDraft.keyboardBackgroundImageUri != theme.keyboardBackgroundImageUri) {
                 runCatching { contentResolver.releasePersistableUriPermission(Uri.parse(initialDraft.keyboardBackgroundImageUri), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             }
         }
-        dialog.setOnShowListener {
-            dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        }
+
         dialog.show()
     }
 
@@ -1737,10 +1724,11 @@ class ThemeEditorController(
             swatch.setBackgroundColor(if (Color.alpha(color) == 0) Color.parseColor("#FF374151") else color)
             swatch.text = if (Color.alpha(color) < 255) "$opacityPercent%" else ""
             swatch.gravity = Gravity.CENTER
-            swatch.setTextColor(DkUi.TEXT_PRIMARY)
+            val shown = ColorUtils.compositeColors((swatch.background as android.graphics.drawable.ColorDrawable).color,editorPalette.drawer)
+            swatch.setTextColor(if (ColorUtils.calculateContrast(Color.WHITE,shown) >= 4.5) Color.WHITE else Color.BLACK)
             if (updateHex) {
                 suppressHexEvents = true
-                hexInput.setText(color.toThemeColorString())
+                hexInput.setText(if (allowAlpha) color.toThemeColorString() else "#" + color.toThemeColorString().drop(3))
                 hexInput.setSelection(hexInput.text?.length ?: 0)
                 suppressHexEvents = false
             }
@@ -1786,11 +1774,12 @@ class ThemeEditorController(
             Color.BLACK, Color.WHITE, Color.parseColor("#FFE53935"), Color.parseColor("#FFF59E0B"),
             Color.YELLOW, Color.parseColor("#FF7ED957"), Color.parseColor("#FF1D75BD"), Color.parseColor("#FF8A2BE2")
         ) + if (allowAlpha) listOf(Color.TRANSPARENT) else emptyList()
-        val size = (38 * resources.displayMetrics.density).toInt()
+        val size = dp(38)
         val gap = (6 * resources.displayMetrics.density).toInt()
         presetColors.forEach { color ->
             val button = TextView(this).apply {
-                layoutParams = LinearLayout.LayoutParams(size, size).apply { marginEnd = gap }
+                layoutParams = LinearLayout.LayoutParams(0, size, 1f).apply { if (color != presetColors.last()) marginEnd = gap }
+                foreground = GradientDrawable().apply { setStroke(dp(1),editorPalette.edge) }
                 setBackgroundColor(if (Color.alpha(color) == 0) Color.parseColor("#FF374151") else color)
                 text = if (Color.alpha(color) == 0) "0%" else ""
                 gravity = Gravity.CENTER
@@ -1804,18 +1793,15 @@ class ThemeEditorController(
             presets.addView(button)
         }
 
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(title)
-            .setView(dialogView)
-            .setPositiveButton(android.R.string.ok) { _, _ -> onPicked(selectedColor) }
-            .setNegativeButton(android.R.string.cancel, null)
-            .create()
+        val dialog = editorDialog(activity,editorPalette,title,dialogView,android.R.string.ok) {
+            onPicked(selectedColor)
+        }
         clearButton.setOnClickListener {
             onPicked(null)
             dialog.dismiss()
         }
         dialog.show()
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
     }
 
     private fun showFontSelector() {
