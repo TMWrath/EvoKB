@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/section_clipboard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="16dp"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@drawable/dk_card_modern"
+    android:visibility="gone">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/tab_clipboard"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:textColor="@color/dk_text_secondary"
+        android:textAllCaps="true"
+        android:letterSpacing="0.12" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="@string/clipboard_section_desc"
+        android:textColor="@color/dk_text_secondary"
+        android:textSize="13sp"
+        android:lineSpacingMultiplier="1.25" />
+
+    <LinearLayout android:id="@+id/clip_groups" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" />
+
+    <TextView
+        android:id="@+id/tv_clipboard_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="@string/clipboard_empty"
+        android:textColor="@color/dk_text_secondary"
+        android:textSize="13sp"
+        android:lineSpacingMultiplier="1.25" />
+
+    <LinearLayout
+        android:id="@+id/clipboard_list"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:orientation="vertical" />
+</LinearLayout>

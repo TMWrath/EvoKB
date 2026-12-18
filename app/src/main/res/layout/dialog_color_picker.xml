@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/dk_card_modern"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/color_picker_current_swatch"
+            android:layout_width="54dp"
+            android:layout_height="42dp"
+            android:background="#FFD33333" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:text="@string/color_picker_current_color"
+            android:textColor="@color/dk_text_primary"
+            android:textSize="16sp" />
+
+        <EditText
+            android:id="@+id/color_picker_hex_input"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:inputType="textNoSuggestions"
+            android:singleLine="true"
+            android:textColor="@color/dk_text_primary"
+            android:textColorHint="@color/dk_text_secondary"
+            android:textSize="18sp"
+            android:background="@drawable/dk_input_modern" />
+
+        <Button
+            android:id="@+id/color_picker_clear_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/dk_button_secondary"
+            android:textColor="@color/dk_text_primary"
+            android:textAllCaps="false"
+            android:text="@string/color_picker_clear" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/color_picker_opacity"
+            android:textColor="@color/dk_text_primary"
+            android:textSize="14sp" />
+
+        <SeekBar
+            android:id="@+id/color_picker_alpha_seek"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:max="100" />
+
+        <TextView
+            android:id="@+id/color_picker_alpha_value"
+            android:layout_width="48dp"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:textColor="@color/dk_text_primary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <com.tmwrath.evokb.theme.ColorPickerView
+        android:id="@+id/color_picker_view"
+        android:layout_width="match_parent"
+        android:layout_height="270dp"
+        android:layout_marginTop="12dp" />
+
+    <LinearLayout
+        android:id="@+id/color_picker_presets"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal" />
+
+</LinearLayout>

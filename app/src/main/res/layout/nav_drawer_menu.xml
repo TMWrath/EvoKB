@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared slide-out navigation drawer, included by MainActivity. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nav_drawer"
+    android:layout_width="280dp"
+    android:layout_height="match_parent"
+    android:layout_gravity="start"
+    android:orientation="vertical"
+    android:background="@drawable/dk_card_modern"
+    android:paddingTop="24dp"
+    android:paddingBottom="24dp">
+
+    <!-- Logo centered -->
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:src="@drawable/evokb_logo"
+        android:contentDescription="EvoKB logo"
+        android:scaleType="fitCenter"
+        android:adjustViewBounds="true"
+        android:layout_marginBottom="16dp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginBottom="8dp"
+        android:background="@color/dk_divider" />
+
+    <TextView
+        android:id="@+id/drawer_item_setup"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:text="@string/tab_setup"
+        android:textSize="15sp"
+        android:textColor="@color/dk_text_primary"
+        android:background="?attr/selectableItemBackground" />
+
+    <TextView
+        android:id="@+id/drawer_item_customize"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:text="Customize"
+        android:textSize="15sp"
+        android:textColor="@color/dk_text_primary"
+        android:background="?attr/selectableItemBackground" />
+
+    <TextView
+        android:id="@+id/drawer_item_presets"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:text="@string/tab_presets"
+        android:textSize="15sp"
+        android:textColor="@color/dk_text_primary"
+        android:background="?attr/selectableItemBackground" />
+
+    <TextView
+        android:id="@+id/drawer_item_test"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:text="@string/tab_test"
+        android:textSize="15sp"
+        android:textColor="@color/dk_text_primary"
+        android:background="?attr/selectableItemBackground" />
+
+    <TextView
+        android:id="@+id/drawer_item_feedback"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:text="@string/tab_feedback"
+        android:textSize="15sp"
+        android:textColor="@color/dk_text_primary"
+        android:background="?attr/selectableItemBackground" />
+
+    <TextView
+        android:id="@+id/drawer_item_config"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:text="@string/tab_config"
+        android:textSize="15sp"
+        android:textColor="@color/dk_text_primary"
+        android:background="?attr/selectableItemBackground" />
+
+    <TextView
+        android:id="@+id/drawer_item_tools"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:text="Tools"
+        android:textSize="15sp"
+        android:textColor="@color/dk_text_primary"
+        android:background="?attr/selectableItemBackground" />
+
+    <TextView
+        android:id="@+id/drawer_item_about"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:text="@string/tab_about"
+        android:textSize="15sp"
+        android:textColor="@color/dk_text_primary"
+        android:background="?attr/selectableItemBackground" />
+
+    <TextView
+        android:id="@+id/drawer_item_dev"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:text="@string/tab_dev"
+        android:textSize="15sp"
+        android:textColor="@color/dk_text_primary"
+        android:background="?attr/selectableItemBackground" />
+
+    <!-- Spacer pushes the setup/calibration status to the bottom of the drawer -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:minHeight="16dp" />
+
+
+    <Button
+        android:id="@+id/btn_enable_keyboard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="12dp"
+        android:text="@string/btn_enable_keyboard"
+        android:textAllCaps="false"
+        android:textColor="@color/dk_text_primary"
+        android:background="@drawable/dk_button_primary" />
+    <Button
+        android:id="@+id/btn_switch_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="8dp"
+        android:text="@string/btn_switch_input"
+        android:textAllCaps="false"
+        android:textColor="@color/dk_text_primary"
+        android:background="@drawable/dk_button_secondary" />
+    <Button
+        android:id="@+id/btn_calibrate_drawer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="8dp"
+        android:text="@string/btn_calibrate"
+        android:textAllCaps="false"
+        android:textColor="@color/dk_text_primary"
+        android:background="@drawable/dk_button_secondary" />
+</LinearLayout>

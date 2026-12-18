@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Android 11+ package visibility: without this, SupporterKeyDetector.getPackageInfo() cannot
+         see the Supporter Key app even when it is installed, and supporter status always reads
+         NOT_INSTALLED on API 30+. -->
+    <queries>
+        <package android:name="com.tmwrath.evokb.supporter" />
+    </queries>
+
+    <application
+        android:name=".EvoKbApp"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:largeHeap="true"
+        android:icon="@mipmap/evokb_icon"
+        android:roundIcon="@mipmap/evokb_icon_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.DriftKey">
+
+        <!-- Settings-side activities are locked to portrait for this release: the live keyboard
+             preview + header/tabs consume the short landscape viewport and collapse the settings
+             scroll area to ~zero height (no layout-land resources exist). See
+             RELEASE_NOTES/tester docs. This now includes NoteEditorActivity: the Notes section
+             lives inside portrait-locked MainActivity, so the editor follows the same rule to
+             keep the whole settings flow consistent. The keyboard (IME service) itself is
+             unaffected by these attributes and still works in landscape. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".SetupWizardActivity"
+            android:exported="false"
+            android:label="@string/setup_wizard_title"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.DriftKey.NoActionBar"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".FeatureGuideActivity"
+            android:exported="false"
+            android:label="@string/about_feature_guide_button"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.DriftKey.NoActionBar" />
+
+        <activity
+            android:name=".CalibrationActivity"
+            android:exported="false"
+            android:label="@string/calibration_title"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateAlwaysHidden" />
+
+        <activity
+            android:name=".RhotacismTrainerActivity"
+            android:exported="false"
+            android:label="Rhotacism Trainer"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.DriftKey.NoActionBar" />
+        <activity
+            android:name=".GestureLabActivity"
+            android:exported="false"
+            android:label="Gesture Training Lab"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.DriftKey.NoActionBar" />
+
+        <activity
+            android:name=".WriterTrainerActivity"
+            android:exported="false"
+            android:label="Writer Trainer"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.DriftKey.NoActionBar" />
+
+
+        <activity
+            android:name=".ActionBarEditorActivity"
+            android:exported="false"
+            android:label="Action Bar Editor"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.DriftKey.NoActionBar"
+            android:windowSoftInputMode="stateAlwaysHidden" />
+
+        <activity
+            android:name=".NoteEditorActivity"
+            android:exported="false"
+            android:label="Edit Note"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.DriftKey.NoActionBar"
+            android:windowSoftInputMode="adjustResize" />
+
+
+        <service
+            android:name=".DriftKeyIME"
+            android:exported="true"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/method" />
+        </service>
+
+        <!-- Optional local-only Side Dock visible-text context. The user must enable
+             this service explicitly in Android Accessibility settings. Extracted text
+             is bounded, retained in memory only, and password nodes are ignored. -->
+        <service
+            android:name=".EvoKbContextAccessibilityService"
+            android:exported="true"
+            android:label="EvoKB Context Capture"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/context_capture_accessibility_service" />
+        </service>
+
+        <!-- Shares crash report files (CrashReporter) without exposing app storage. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+    </application>
+
+</manifest>

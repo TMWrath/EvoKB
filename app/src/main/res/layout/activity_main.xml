@@ -1,0 +1,1982 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/drawer_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- ═══════════════════ MAIN CONTENT ═══════════════════ -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:background="@drawable/dk_bg_modern">
+
+        <!-- ══ Compact header bar (always visible) ══════════════════ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="12dp"
+            android:background="@drawable/dk_card_modern">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <ImageButton
+                    android:id="@+id/btn_hamburger"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/ic_menu"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Open menu"
+                    android:layout_marginEnd="12dp" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/app_name"
+                    android:textSize="26sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/dk_text_primary"
+                    android:fontFamily="sans-serif" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- ══ Primary 3-tab strip (Input / Layout / Theme) + reset icon ══ -->
+        <LinearLayout
+            android:id="@+id/settings_tab_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="12dp"
+            android:visibility="gone">
+
+        <HorizontalScrollView
+            android:id="@+id/settings_tab_scroller"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:clipToPadding="false"
+            android:fillViewport="false"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/settings_tab_row"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tab_input"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/dk_tab_selected"
+                    android:text="@string/tab_input"
+                    android:textColor="@color/dk_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tab_layout"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/dk_tab_unselected"
+                    android:text="@string/tab_layout"
+                    android:textColor="@color/dk_text_secondary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tab_theme"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/dk_tab_unselected"
+                    android:text="@string/tab_theme"
+                    android:textColor="@color/dk_text_secondary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <!-- Secondary tab views kept invisible so code can find them by ID -->
+                <TextView android:id="@+id/tab_setup"    android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <TextView android:id="@+id/tab_presets"  android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <TextView android:id="@+id/tab_test"     android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <TextView android:id="@+id/tab_feedback" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <TextView android:id="@+id/tab_config"   android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <TextView android:id="@+id/tab_dictionary" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <TextView android:id="@+id/tab_notes"    android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <TextView android:id="@+id/tab_clipboard" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <TextView android:id="@+id/tab_about"    android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+                <TextView android:id="@+id/tab_dev"      android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+            <ImageButton
+                android:id="@+id/btn_tab_reset"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="8dp"
+                android:src="@drawable/ic_reset"
+                android:scaleType="centerInside"
+                android:padding="7dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/reset_section_desc" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/toggle_keyboard_preview"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:textAllCaps="false" />
+
+        <!-- ══ Shared keyboard preview (shown for Input/Layout/Theme tabs) ══ -->
+        <LinearLayout
+            android:id="@+id/preview_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="4dp"
+            android:visibility="gone">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.tmwrath.evokb.keyboard.KeyboardView
+                    android:id="@+id/input_action_preview_keyboard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
+                <com.tmwrath.evokb.keyboard.KeyboardView
+                    android:id="@+id/layout_block_editor_preview"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
+                <com.tmwrath.evokb.keyboard.KeyboardView
+                    android:id="@+id/theme_editor_keyboard_preview"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/btn_primary_options_drawer"
+                    android:layout_width="48dp"
+                    android:layout_height="96dp"
+                    android:layout_gravity="end|center_vertical"
+                    android:layout_marginEnd="-4dp"
+                    android:background="@drawable/dk_button_secondary"
+                    android:text="☰"
+                    android:textAllCaps="false"
+                    android:textColor="@color/dk_text_primary"
+                    android:textSize="22sp" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- ══ Secondary section nav bar (back button, hidden on primary tabs) ══ -->
+        <LinearLayout
+            android:id="@+id/secondary_nav_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="4dp"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/btn_back_to_primary"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/ic_arrow_back"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Back"
+                android:layout_marginEnd="10dp" />
+
+            <TextView
+                android:id="@+id/tv_secondary_section_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@color/dk_text_primary" />
+        </LinearLayout>
+
+
+        <!-- ══ Scrollable content area ══════════════════════════════ -->
+        <ScrollView
+            android:id="@+id/main_content_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:overScrollMode="ifContentScrolls"
+            android:clipToPadding="false"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="48dp">
+
+                <!-- ── Setup wizard checklist (secondary, shown from drawer) ── -->
+                <LinearLayout
+                    android:id="@+id/setup_wizard_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:layout_marginTop="16dp"
+                    android:orientation="vertical"
+                    android:padding="16dp"
+                    android:visibility="gone"
+                    android:background="@drawable/dk_card_modern">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/setup_wizard_title"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/dk_text_secondary"
+                        android:textAllCaps="true"
+                        android:letterSpacing="0.12" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/setup_wizard_desc"
+                        android:textSize="14sp"
+                        android:textColor="@color/dk_text_secondary"
+                        android:lineSpacingMultiplier="1.3" />
+
+                    <Button
+                        android:id="@+id/btn_open_setup_wizard"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/setup_full_start"
+                        android:textAllCaps="false"
+                        android:textColor="@color/dk_text_primary"
+                        android:background="@drawable/dk_button_primary" />
+
+                    <TextView
+                        android:id="@+id/tv_setup_step_enable"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="@string/setup_step_enable"
+                        android:textSize="14sp"
+                        android:textColor="@color/dk_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tv_setup_step_switch"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/setup_step_switch"
+                        android:textSize="14sp"
+                        android:textColor="@color/dk_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tv_setup_step_calibrate"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/setup_step_calibrate"
+                        android:textSize="14sp"
+                        android:textColor="@color/dk_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tv_setup_step_test"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/setup_step_test"
+                        android:textSize="14sp"
+                        android:textColor="@color/dk_text_primary" />
+                </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/section_presets"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/presets_section_title"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="@color/dk_text_secondary"
+                android:textAllCaps="true"
+                android:letterSpacing="0.12" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/presets_section_desc"
+                android:textSize="14sp"
+                android:textColor="@color/dk_text_secondary"
+                android:lineSpacingMultiplier="1.3" />
+
+            <!-- Preset tabs card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btn_preset_tab_system"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="@string/preset_tab_system"
+                        android:textColor="@color/dk_text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/dk_tab_selected" />
+
+                    <TextView
+                        android:id="@+id/btn_preset_tab_user"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="@string/preset_tab_user"
+                        android:textColor="@color/dk_text_secondary"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/dk_tab_unselected" />
+
+                    <Button
+                        android:id="@+id/btn_preset_theme_select"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/dk_button_secondary"
+                        android:minWidth="84dp"
+                        android:text="Theme"
+                        android:textAllCaps="false"
+                        android:textColor="@color/dk_text_primary" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- System presets card: dynamic preset cards render inside this list -->
+            <LinearLayout
+                android:id="@+id/preset_system_content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/preset_card_list"
+                    android:divider="@drawable/dk_preset_separator"
+                    android:showDividers="middle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- User presets card: save/list/empty state stay together -->
+            <LinearLayout
+                android:id="@+id/preset_user_content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <Button
+                    android:id="@+id/btn_save_user_preset"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/dk_button_primary"
+                    android:text="@string/preset_save_current"
+                    android:textAllCaps="false"
+                    android:textColor="@color/dk_text_primary" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_import_user_preset"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/dk_button_secondary"
+                        android:text="@string/preset_import"
+                        android:textAllCaps="false"
+                        android:textColor="@color/dk_text_primary" />
+
+                    <Button
+                        android:id="@+id/btn_export_all_user_presets"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/dk_button_secondary"
+                        android:text="@string/preset_export_all"
+                        android:textAllCaps="false"
+                        android:textColor="@color/dk_text_primary" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/preset_user_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/preset_user_empty"
+                    android:textColor="@color/dk_text_secondary"
+                    android:textSize="13sp"
+                    android:lineSpacingMultiplier="1.25" />
+
+                <LinearLayout
+                    android:id="@+id/preset_user_list"
+                    android:divider="@drawable/dk_preset_separator"
+                    android:showDividers="middle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/section_setup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/adaptive_helpers_title"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="@color/dk_text_secondary"
+                android:textAllCaps="true"
+                android:letterSpacing="0.12" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/magnet_keys_label"
+                        android:textColor="@color/dk_text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="Pulls near-miss taps in key gaps to the closest safe key. Turn off if it causes wrong neighboring keys."
+                        android:textColor="@color/dk_text_secondary"
+                        android:textSize="12sp"
+                        android:lineSpacingMultiplier="1.25" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/sw_magnet_keys"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Spacebar Reach"
+                android:textColor="@color/dk_text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_magnet_strength_value"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Normal (2/4)"
+                android:textColor="@color/dk_accent"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <SeekBar
+                android:id="@+id/seek_magnet_strength"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" />
+
+            <com.tmwrath.evokb.AccuracyPreviewView
+                android:id="@+id/preview_spacebar_reach"
+                android:layout_width="match_parent"
+                android:layout_height="96dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/dk_card_inner"
+                android:padding="8dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Gentle / Normal / Strong / Wild. Strong and Wild let Space reach upward more aggressively for high thumb taps, and reclaim low taps on B/V/N/M/C for Space (fixes errors like “whenbtyping”)."
+                android:textColor="@color/dk_text_secondary"
+                android:textSize="12sp"
+                android:lineSpacingMultiplier="1.25" />
+
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="vertical"
+                android:padding="14dp"
+                android:background="@drawable/dk_card_inner">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Touch Accuracy"
+                    android:textColor="@color/dk_text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Rescue taps that land in nearby dead space without visually changing the keyboard layout."
+                    android:textColor="@color/dk_text_secondary"
+                    android:textSize="12sp"
+                    android:lineSpacingMultiplier="1.25" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Key Touch Sensitivity"
+                    android:textSize="14sp"
+                    android:textColor="@color/dk_text_primary" />
+
+                <TextView
+                    android:id="@+id/tv_key_touch_expansion_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/dk_accent"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <SeekBar
+                android:id="@+id/seek_key_touch_expansion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" />
+
+            <com.tmwrath.evokb.AccuracyPreviewView
+                android:id="@+id/preview_key_touch_expansion"
+                android:layout_width="match_parent"
+                android:layout_height="104dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/dk_card_inner"
+                android:padding="8dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Expands invisible hit areas only for input detection. Nearest key wins, so expanded areas do not overlap."
+                android:textSize="11sp"
+                android:textColor="@color/dk_text_secondary"
+                android:lineSpacingMultiplier="1.2" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Adaptive Touch Expansion"
+                        android:textSize="14sp"
+                        android:textColor="@color/dk_text_primary" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="When calibration exists, lightly increases the invisible hit area to rescue edge/dead-space taps."
+                        android:textSize="11sp"
+                        android:textColor="@color/dk_text_secondary"
+                        android:lineSpacingMultiplier="1.2" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/sw_adaptive_touch_expansion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" />
+            </LinearLayout>
+
+            <com.tmwrath.evokb.AccuracyPreviewView
+                android:id="@+id/preview_adaptive_touch_expansion"
+                android:layout_width="match_parent"
+                android:layout_height="104dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/dk_card_inner"
+                android:padding="8dp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:orientation="vertical"
+                android:padding="14dp"
+                android:background="@drawable/dk_card_inner">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/trainers_section_label"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/dk_text_secondary"
+                    android:textAllCaps="true"
+                    android:letterSpacing="0.12" />
+
+                <Button
+                    android:id="@+id/btn_gesture_lab"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/open_gesture_lab"
+                    android:textAllCaps="false"
+                    android:textColor="@color/dk_text_primary"
+                    android:background="@drawable/dk_button_primary" />
+
+                <Button
+                    android:id="@+id/btn_writer_trainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/open_writer_trainer"
+                    android:textAllCaps="false"
+                    android:textColor="@color/dk_text_primary"
+                    android:background="@drawable/dk_button_primary" />
+
+                <Button
+                    android:id="@+id/btn_rhotacism_trainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/open_rhotacism_trainer"
+                    android:textAllCaps="false"
+                    android:textColor="@color/dk_text_primary"
+                    android:background="@drawable/dk_button_primary" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/section_input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/input_section_title"
+                android:textColor="@color/dk_text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/input_section_desc"
+                android:textColor="@color/dk_text_secondary"
+                android:textSize="13sp"
+                android:lineSpacingMultiplier="1.25" />
+
+
+            <LinearLayout
+                android:id="@+id/input_action_key_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/dk_card_inner"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/tv_input_action_key_panel_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Key actions"
+                    android:textColor="@color/dk_text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_input_action_key_panel_desc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Token: none"
+                    android:textColor="@color/dk_text_secondary"
+                    android:textSize="12sp"
+                    android:lineSpacingMultiplier="1.25" />
+
+                <TextView
+                    android:id="@+id/tv_input_action_key_panel_section"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:text="Key Actions / Behavior"
+                    android:textColor="@color/dk_text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_input_action_key_panel_help"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Tap an option below to change this key’s input behavior."
+                    android:textColor="@color/dk_text_secondary"
+                    android:textSize="12sp"
+                    android:lineSpacingMultiplier="1.25" />
+
+                <LinearLayout
+                    android:id="@+id/input_action_key_panel_buttons"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/gesture_typing_label"
+                            android:textColor="@color/dk_text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="@string/gesture_typing_desc"
+                            android:textColor="@color/dk_text_secondary"
+                            android:textSize="12sp"
+                            android:lineSpacingMultiplier="1.25" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/sw_gesture_typing"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/autocorrect_label"
+                            android:textColor="@color/dk_text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="@string/autocorrect_desc"
+                            android:textColor="@color/dk_text_secondary"
+                            android:textSize="12sp"
+                            android:lineSpacingMultiplier="1.25" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/sw_autocorrect"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/sentence_caps_label"
+                            android:textColor="@color/dk_text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="@string/sentence_caps_desc"
+                            android:textColor="@color/dk_text_secondary"
+                            android:textSize="12sp"
+                            android:lineSpacingMultiplier="1.25" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/sw_sentence_caps"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/arrow_word_jump_label"
+                            android:textColor="@color/dk_text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="@string/arrow_word_jump_desc"
+                            android:textColor="@color/dk_text_secondary"
+                            android:textSize="12sp"
+                            android:lineSpacingMultiplier="1.25" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/sw_arrow_word_jump"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner">
+
+                <TextView
+                    android:id="@+id/tv_long_press_delay_value"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/long_press_delay_label"
+                    android:textColor="@color/dk_text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <SeekBar
+                    android:id="@+id/seek_long_press_delay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/long_press_delay_desc"
+                    android:textColor="@color/dk_text_secondary"
+                    android:textSize="12sp"
+                    android:lineSpacingMultiplier="1.25" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner">
+
+                <TextView
+                    android:id="@+id/tv_writer_commit_delay_value"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/writer_commit_delay_label"
+                    android:textColor="@color/dk_text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <SeekBar
+                    android:id="@+id/seek_writer_commit_delay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/writer_commit_delay_desc"
+                    android:textColor="@color/dk_text_secondary"
+                    android:textSize="12sp"
+                    android:lineSpacingMultiplier="1.25" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Speech to Text" android:textColor="@color/dk_text_primary" android:textSize="15sp" android:textStyle="bold" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Mic button dictation using Android offline-preferred speech, with EvoKB rhotacism cleanup before insertion." android:textColor="@color/dk_text_secondary" android:textSize="12sp" android:lineSpacingMultiplier="1.25" />
+                    </LinearLayout>
+                    <androidx.appcompat.widget.SwitchCompat android:id="@+id/sw_speech_to_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" />
+                </LinearLayout>
+                <Button android:id="@+id/btn_request_mic_permission" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Enable microphone permission" android:textAllCaps="false" android:textColor="@color/dk_text_primary" android:background="@drawable/dk_button_secondary" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/double_space_period_label"
+                            android:textColor="@color/dk_text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="@string/double_space_period_desc"
+                            android:textColor="@color/dk_text_secondary"
+                            android:textSize="12sp"
+                            android:lineSpacingMultiplier="1.25" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/sw_double_space_period"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner"
+                android:visibility="gone">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Enter key hold behavior" android:textColor="@color/dk_text_primary" android:textSize="15sp" android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Choose what happens when you press and hold Enter." android:textColor="@color/dk_text_secondary" android:textSize="12sp" android:lineSpacingMultiplier="1.25" />
+                <Spinner android:id="@+id/sp_enter_long_press_behavior" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Symbol Input"
+                android:textColor="@color/dk_accent"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/hold_letters_for_symbols_label"
+                            android:textColor="@color/dk_text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="@string/hold_letters_for_symbols_desc"
+                            android:textColor="@color/dk_text_secondary"
+                            android:textSize="12sp"
+                            android:lineSpacingMultiplier="1.25" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/sw_hold_letters_for_symbols"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner"
+                android:visibility="gone">
+
+
+
+                <LinearLayout android:id="@+id/scrollable_symbols_all_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal" android:gravity="center_vertical" android:visibility="gone">
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/scrollable_symbols_all_label" android:textSize="15sp" android:textStyle="bold" android:textColor="@color/dk_text_primary" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/scrollable_symbols_all_desc" android:textSize="12sp" android:textColor="@color/dk_text_secondary" android:lineSpacingMultiplier="1.25" />
+                    </LinearLayout>
+                    <androidx.appcompat.widget.SwitchCompat android:id="@+id/sw_scrollable_symbols_all" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" />
+                </LinearLayout>
+
+                <RadioGroup android:id="@+id/group_scrollable_symbols_orientation" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal" android:visibility="gone">
+                    <RadioButton android:id="@+id/radio_scrollable_symbols_horizontal" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/scrollable_symbols_horizontal" />
+                    <RadioButton android:id="@+id/radio_scrollable_symbols_vertical" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/scrollable_symbols_vertical" />
+                </RadioGroup>
+
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/hold_delete_label"
+                            android:textColor="@color/dk_text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="@string/hold_delete_desc"
+                            android:textColor="@color/dk_text_secondary"
+                            android:textSize="12sp"
+                            android:lineSpacingMultiplier="1.25" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/sw_hold_delete"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Cursor Lens"
+                            android:textColor="@color/dk_text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="Show the floating precision preview while dragging Space to move the cursor."
+                            android:textColor="@color/dk_text_secondary"
+                            android:textSize="12sp"
+                            android:lineSpacingMultiplier="1.25" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/sw_cursor_lens"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/mirror_input_field_label"
+                            android:textColor="@color/dk_text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="@string/mirror_input_field_desc"
+                            android:textColor="@color/dk_text_secondary"
+                            android:textSize="12sp"
+                            android:lineSpacingMultiplier="1.25" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/sw_mirror_input_field"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/section_test"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/test_section_label"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="@color/dk_text_secondary"
+                android:textAllCaps="true"
+                android:letterSpacing="0.12" />
+
+            <EditText
+                android:id="@+id/et_test_input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:hint="@string/test_input_hint"
+                android:textColor="@color/dk_text_primary"
+                android:textColorHint="@color/dk_text_secondary"
+                android:background="@drawable/dk_input_modern"
+                android:inputType="text"
+                android:imeOptions="flagNoExtractUi"
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/btn_test_keyboard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/btn_test_keyboard"
+                android:textAllCaps="false"
+                android:textColor="@color/dk_text_primary"
+                android:background="@drawable/dk_button_secondary" />
+        </LinearLayout>
+
+        <include layout="@layout/section_layout_settings" />
+
+        <include layout="@layout/section_theme_editor" />
+
+        <LinearLayout
+            android:id="@+id/section_feedback"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/feedback_section_label"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="@color/dk_text_secondary"
+                android:textAllCaps="true"
+                android:letterSpacing="0.12" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="14dp"
+                android:background="@drawable/dk_card_inner">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/vibrate_on_keypress_label"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            android:textColor="@color/dk_text_primary" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="@string/vibrate_on_keypress_desc"
+                            android:textSize="12sp"
+                            android:textColor="@color/dk_text_secondary"
+                            android:lineSpacingMultiplier="1.2" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/sw_vibrate_on_keypress"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/vibration_strength_label"
+                        android:textSize="14sp"
+                        android:textColor="@color/dk_text_primary" />
+
+                    <TextView
+                        android:id="@+id/tv_vibration_strength_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/dk_accent"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seek_vibration_strength"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="14dp"
+                android:background="@drawable/dk_card_inner">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/sound_on_keypress_label"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/dk_text_primary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="@string/sound_on_keypress_desc"
+                        android:textSize="12sp"
+                        android:textColor="@color/dk_text_secondary"
+                        android:lineSpacingMultiplier="1.2" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/sw_sound_on_keypress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" />
+            </LinearLayout>
+
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="vertical"
+                android:padding="14dp"
+                android:background="@drawable/dk_card_inner">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Keyword sounds"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/dk_text_primary" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Map a typed word or phrase to a local audio file. Example: type English, press Enter, and EvoKB can play a Spanish phrase. Detection stays on-device."
+                    android:textSize="12sp"
+                    android:textColor="@color/dk_text_secondary"
+                    android:lineSpacingMultiplier="1.2" />
+
+                <EditText
+                    android:id="@+id/et_keyword_trigger"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:hint="Trigger word or phrase"
+                    android:singleLine="true"
+                    android:textColor="@color/dk_text_primary"
+                    android:textColorHint="@color/dk_text_secondary"
+                    android:backgroundTint="@color/dk_accent" />
+
+                <TextView
+                    android:id="@+id/tv_keyword_sound_selected"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="No audio selected"
+                    android:textSize="12sp"
+                    android:textColor="@color/dk_text_secondary" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_pick_keyword_sound"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Pick audio"
+                        android:textAllCaps="false"
+                        android:textColor="@color/dk_text_primary"
+                        android:background="@drawable/dk_button_secondary" />
+
+                    <Button
+                        android:id="@+id/btn_add_keyword_sound"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:text="Save trigger"
+                        android:textAllCaps="false"
+                        android:textColor="@color/dk_text_primary"
+                        android:background="@drawable/dk_button_primary" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/keyword_sound_rules_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <include layout="@layout/section_config_settings" />
+
+        <LinearLayout android:id="@+id/section_tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <HorizontalScrollView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:scrollbars="none" android:paddingVertical="6dp">
+                <LinearLayout android:id="@+id/tools_tabs" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" />
+            </HorizontalScrollView>
+            <Button android:id="@+id/tools_menu" android:text="⋮" android:contentDescription="List options" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackground" />
+            </LinearLayout>
+            <include layout="@layout/section_dictionary" />
+            <include layout="@layout/section_notes" />
+            <include layout="@layout/section_clipboard" />
+            <LinearLayout android:id="@+id/tools_body" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        </LinearLayout>
+
+
+
+
+
+        <LinearLayout
+            android:id="@+id/section_about"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical">
+
+            <!-- Support EvoKB / Supporter Key card -->
+            <LinearLayout
+                android:id="@+id/card_support"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                android:orientation="vertical"
+                android:padding="14dp"
+                android:background="@drawable/dk_card_inner">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/support_section_label"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/dk_text_secondary"
+                    android:textAllCaps="true"
+                    android:letterSpacing="0.12" />
+
+                <TextView
+                    android:id="@+id/tv_support_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/support_intro"
+                    android:textSize="14sp"
+                    android:textColor="@color/dk_text_primary"
+                    android:lineSpacingMultiplier="1.3" />
+
+                <Button
+                    android:id="@+id/btn_supporter_action"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/dk_button_primary"
+                    android:text="@string/support_get_key_button"
+                    android:textAllCaps="false"
+                    android:textColor="@color/dk_text_primary" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/about_section_label"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="@color/dk_text_secondary"
+                android:textAllCaps="true"
+                android:letterSpacing="0.12" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/about_intro"
+                android:textSize="14sp"
+                android:textColor="@color/dk_text_primary"
+                android:lineSpacingMultiplier="1.3" />
+
+            <Button
+                android:id="@+id/btn_open_feature_guide"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/dk_button_primary"
+                android:text="@string/about_feature_guide_button"
+                android:textAllCaps="false"
+                android:textColor="@color/dk_text_primary" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="@string/about_features_text"
+                android:textSize="13sp"
+                android:textColor="@color/dk_text_secondary"
+                android:lineSpacingMultiplier="1.35" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="@string/about_credits_label"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="@color/dk_text_secondary"
+                android:textAllCaps="true"
+                android:letterSpacing="0.12" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/about_credits_text"
+                android:textSize="13sp"
+                android:textColor="@color/dk_text_secondary"
+                android:lineSpacingMultiplier="1.35" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/section_dev"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/debug_section_label"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="@color/dk_text_secondary"
+                android:textAllCaps="true"
+                android:letterSpacing="0.12" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="14dp"
+                android:background="@drawable/dk_card_inner">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/debug_mode_label"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/dk_text_primary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="@string/debug_mode_desc"
+                        android:textSize="12sp"
+                        android:textColor="@color/dk_text_secondary"
+                        android:lineSpacingMultiplier="1.2" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/sw_debug_mode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="14dp"
+                android:background="@drawable/dk_card_inner">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/debug_show_touches_label"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/dk_text_primary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="@string/debug_show_touches_desc"
+                        android:textSize="12sp"
+                        android:textColor="@color/dk_text_secondary"
+                        android:lineSpacingMultiplier="1.2" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/sw_debug_show_touches"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="14dp"
+                android:background="@drawable/dk_card_inner">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/debug_overlay_label"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/dk_text_primary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="@string/debug_overlay_desc"
+                        android:textSize="12sp"
+                        android:textColor="@color/dk_text_secondary"
+                        android:lineSpacingMultiplier="1.2" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/sw_debug_overlay"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:padding="14dp"
+                android:background="@drawable/dk_card_inner">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/debug_interaction_log_label"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/dk_text_primary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="@string/debug_interaction_log_desc"
+                        android:textSize="12sp"
+                        android:textColor="@color/dk_text_secondary"
+                        android:lineSpacingMultiplier="1.2" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btn_debug_interaction_log"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/debug_interaction_log_start"
+                    android:textAllCaps="false"
+                    android:textColor="@color/dk_text_primary"
+                    android:background="@drawable/dk_button_secondary" />
+            </LinearLayout>
+
+
+            <TextView
+                android:id="@+id/tv_debug_interaction_log_path"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:padding="10dp"
+                android:text="@string/debug_interaction_log_none"
+                android:textSize="12sp"
+                android:textColor="@color/dk_text_secondary"
+                android:background="@drawable/dk_card_inner"
+                android:lineSpacingMultiplier="1.2" />
+        </LinearLayout>
+
+            </LinearLayout>
+        </ScrollView>
+
+    </LinearLayout>
+    <!-- ═══════════════════ DRAWER PANEL ═══════════════════ -->
+    <include layout="@layout/nav_drawer_menu" />
+
+</androidx.drawerlayout.widget.DrawerLayout>

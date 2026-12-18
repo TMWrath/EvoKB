@@ -97,6 +97,14 @@ Rainbow lettering cycles across black keys while typing “ready player one.” 
 
 ![Gamer RGB · RGB Lyfe typing demonstration](media/theme-showcase/gamer-rgb.gif)
 
-## Repository status
+## Build from source
 
-This GitHub repository is being set up. Source and release artifacts have not been published here.
+EvoKB 1.0.99 includes the Android keyboard in `app/` and the local proofreading library in `proofread-core/`. The offline voice model and its license are bundled under `app/src/main/assets/voice/`.
+
+With JDK 17 or 21 and Android SDK 35 installed, set `ANDROID_HOME` to your SDK directory and run:
+
+```sh
+./gradlew :app:assembleDebug
+```
+
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Debug builds use Android’s local debug key and cannot replace a release-signed installation in place.

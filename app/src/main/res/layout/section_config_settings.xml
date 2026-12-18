@@ -1,0 +1,410 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/section_config"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="16dp"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@drawable/dk_card_modern"
+    android:visibility="gone">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Config"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:textColor="@color/dk_text_secondary"
+        android:textAllCaps="true"
+        android:letterSpacing="0.12" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="Import or export EvoKB data. Move layout, inputs, theme, dictionary, or trainer data on their own — or back up everything in one file. All stays local and offline."
+        android:textColor="@color/dk_text_secondary"
+        android:textSize="13sp"
+        android:lineSpacingMultiplier="1.25" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Layout"
+        android:textColor="@color/dk_text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_import_layout"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_secondary"
+            android:text="Import"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+
+        <Button
+            android:id="@+id/btn_export_layout"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_secondary"
+            android:text="Export"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:text="Inputs"
+        android:textColor="@color/dk_text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_import_inputs"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_secondary"
+            android:text="Import"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+
+        <Button
+            android:id="@+id/btn_export_inputs"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_secondary"
+            android:text="Export"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:text="Theme"
+        android:textColor="@color/dk_text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_import_theme_config"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_secondary"
+            android:text="Import"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+
+        <Button
+            android:id="@+id/btn_export_theme_config"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_secondary"
+            android:text="Export"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:text="Dictionary"
+        android:textColor="@color/dk_text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="Your custom words, learned words, and phrases."
+        android:textColor="@color/dk_text_secondary"
+        android:textSize="12sp"
+        android:lineSpacingMultiplier="1.25" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_import_dictionary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_secondary"
+            android:text="Import"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+
+        <Button
+            android:id="@+id/btn_export_dictionary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_secondary"
+            android:text="Export"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:text="Notes"
+        android:textColor="@color/dk_text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="Your saved notes from the keyboard and the Notes screen."
+        android:textColor="@color/dk_text_secondary"
+        android:textSize="12sp"
+        android:lineSpacingMultiplier="1.25" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_import_notes"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_secondary"
+            android:text="Import"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+
+        <Button
+            android:id="@+id/btn_export_notes"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_secondary"
+            android:text="Export"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="22dp"
+        android:text="Trainer Data"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:textColor="@color/dk_text_secondary"
+        android:textAllCaps="true"
+        android:letterSpacing="0.12" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="Back up or restore the samples behind Swipe to Text, the Writer (handwriting) trainer, and the pronunciation trainer."
+        android:textColor="@color/dk_text_secondary"
+        android:textSize="13sp"
+        android:lineSpacingMultiplier="1.25" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="Swipe to Text (gesture samples)"
+        android:textColor="@color/dk_text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_import_gesture_samples"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_secondary"
+            android:text="Import"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+
+        <Button
+            android:id="@+id/btn_export_gesture_samples"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_secondary"
+            android:text="Export"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="Writer (handwriting samples)"
+        android:textColor="@color/dk_text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_import_handwriting_samples"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_secondary"
+            android:text="Import"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+
+        <Button
+            android:id="@+id/btn_export_handwriting_samples"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_secondary"
+            android:text="Export"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="Pronunciation (rhotacism samples)"
+        android:textColor="@color/dk_text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_import_rhotacism_samples"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_secondary"
+            android:text="Import"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+
+        <Button
+            android:id="@+id/btn_export_rhotacism_samples"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_secondary"
+            android:text="Export"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="Everything (full backup)"
+        android:textColor="@color/dk_text_primary"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="All settings, theme, dictionary and training data in one file — also used to move to EvoKB."
+        android:textColor="@color/dk_text_secondary"
+        android:textSize="12sp"
+        android:lineSpacingMultiplier="1.25" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_import_everything"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_secondary"
+            android:text="Restore"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+
+        <Button
+            android:id="@+id/btn_export_everything"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@drawable/dk_button_primary"
+            android:text="Back up"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+    </LinearLayout>
+</LinearLayout>

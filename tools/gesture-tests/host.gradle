@@ -1,0 +1,8 @@
+// Opt-in host test lane; never add Robolectric or Conscrypt to the app runtime.
+gradle.beforeProject { p ->
+    if (p.path == ':app') p.pluginManager.withPlugin('com.android.application') {
+        p.android.sourceSets.test.java.srcDir(p.rootProject.file('tools/gesture-tests/src'))
+        // 4.18 includes an ARM64-capable Conscrypt; no provider override needed.
+        p.dependencies.add('testImplementation', 'org.robolectric:robolectric:4.18')
+    }
+}

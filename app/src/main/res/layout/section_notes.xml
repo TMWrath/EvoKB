@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/section_notes"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="16dp"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@drawable/dk_card_modern"
+    android:visibility="gone">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/tab_notes"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:textColor="@color/dk_text_secondary"
+        android:textAllCaps="true"
+        android:letterSpacing="0.12" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="@string/notes_section_desc"
+        android:textColor="@color/dk_text_secondary"
+        android:textSize="13sp"
+        android:lineSpacingMultiplier="1.25" />
+
+    <Button
+        android:id="@+id/btn_new_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="@string/notes_new_button"
+        android:textAllCaps="false"
+        android:textColor="@color/dk_text_primary"
+        android:background="@drawable/dk_button_primary" />
+
+    <TextView
+        android:id="@+id/tv_notes_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="@string/notes_empty"
+        android:textColor="@color/dk_text_secondary"
+        android:textSize="13sp"
+        android:lineSpacingMultiplier="1.25" />
+
+    <LinearLayout
+        android:id="@+id/notes_list"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:orientation="vertical" />
+</LinearLayout>

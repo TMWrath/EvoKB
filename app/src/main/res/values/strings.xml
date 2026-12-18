@@ -1,0 +1,481 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="context_capture_accessibility_description">Lets EvoKB Side Dock show bounded visible text context from the focused app. Context stays in memory and is never uploaded.</string>
+    <string name="app_name">EvoKB</string>
+    <string name="tagline">A keyboard that adapts to you.</string>
+    <string name="calibration_title">Calibrate EvoKB</string>
+    <string name="subtype_en_us">English (US)</string>
+
+    <!-- Main screen -->
+    <string name="main_description">EvoKB learns exactly where your thumbs naturally land and shifts its key detection to match — no internet required, all processing happens on-device.</string>
+    <string name="btn_enable_keyboard">Enable EvoKB</string>
+    <string name="btn_switch_input">Switch Input</string>
+    <string name="btn_calibrate">Calibrate Keyboard</string>
+    <string name="btn_calibrate_again">Re-Calibrate</string>
+    <string name="btn_reset_calibration">Reset Calibration</string>
+    <string name="calibration_reset_done">Calibration reset. EvoKB is using default key positions.</string>
+    <string name="calibration_status_none">Not yet calibrated — using default key positions.</string>
+    <string name="calibration_status_done">Calibrated ✓ — using your learned key positions.</string>
+
+    <string name="setup_wizard_title">Setup Wizard</string>
+    <string name="setup_wizard_desc">Follow these steps in order: enable EvoKB, switch to it, calibrate your touch, then test typing.</string>
+    <string name="setup_step_enable">1. Enable EvoKB in Android settings.</string>
+    <string name="setup_step_switch">2. Switch Input and choose EvoKB.</string>
+    <string name="setup_step_calibrate">3. Calibrate your key positions.</string>
+    <string name="setup_step_test">4. Test the keyboard in the typing box.</string>
+    <string name="setup_full_start">Open Full Setup Walkthrough</string>
+    <string name="setup_full_progress">Step %1$d of %2$d</string>
+    <string name="setup_full_back">Back</string>
+    <string name="setup_full_next">Next</string>
+    <string name="setup_full_skip">Skip setup for now</string>
+    <string name="setup_full_finish">Finish</string>
+    <string name="setup_full_status">Enabled %1$s   Default %2$s   Calibrated %3$s</string>
+    <string name="setup_full_step_welcome_title">Welcome to EvoKB</string>
+    <string name="setup_full_step_welcome_body">This walkthrough will help you enable EvoKB, switch to it, calibrate your touch, and test typing.</string>
+    <string name="setup_full_step_settings_presets_title">Choose settings preset</string>
+    <string name="setup_full_step_settings_presets_body">Pick how many helper features EvoKB should start with. Choose Blank Slate for nothing extra on, Basic for the defaults we set, or press Next to skip.</string>
+    <string name="setup_full_step_presets_title">Choose a starting style</string>
+    <string name="setup_full_step_presets_body">Pick a preset theme to start with, or press Next to skip and customize later.</string>
+    <string name="setup_full_step_enable_title">Enable the keyboard</string>
+    <string name="setup_full_step_enable_body">Android requires you to enable new keyboards manually. Turn on EvoKB / EvoKB in the keyboard settings screen, then come back here.</string>
+    <string name="setup_full_step_switch_title">Switch to EvoKB</string>
+    <string name="setup_full_step_switch_body">Choose EvoKB from Android’s input picker so it becomes the active keyboard.</string>
+    <string name="setup_full_step_calibrate_title">Calibrate your touch</string>
+    <string name="setup_full_step_calibrate_body">Calibration teaches EvoKB where your thumbs naturally land so key detection can adapt to you.</string>
+    <string name="setup_full_step_test_title">Test typing</string>
+    <string name="setup_full_step_test_body">Use this box to make sure EvoKB opens and feels right. You can return to Settings for layout, theme, input, and feedback controls.</string>
+    <string name="setup_full_step_customize_test_title">Choose presets &amp; test</string>
+    <string name="setup_full_step_customize_test_body">Pick a settings preset, choose a starting style, then tap the test field to try EvoKB. Press Next to skip anything you do not want.</string>
+    <string name="setup_full_step_done_title">You’re ready</string>
+    <string name="setup_full_step_done_body">EvoKB is set up. You can revisit this walkthrough from the setup card anytime.</string>
+
+    <string name="test_section_label">Try It</string>
+    <string name="test_input_hint">Type here to test EvoKB…</string>
+    <string name="btn_test_keyboard">Test Keyboard</string>
+
+    <!-- Keyboard settings -->
+    <string name="keyboard_settings_section_label">Layout</string>
+    <string name="btn_back">‹ Back</string>
+    <string name="layout_sizing_section_title">Keyboard Size</string>
+    <string name="layout_sizing_section_desc">Tune the main typing block height, letter height, and row spacing separately from optional bars.</string>
+    <string name="layout_blocks_section_title">Layout Blocks</string>
+    <string name="layout_blocks_section_desc">Turn keyboard rows and bars on or off, then drag them in the preview above.</string>
+    <string name="keyboard_height_label">Keyboard Height</string>
+    <string name="keyboard_height_value">%1$ddp</string>
+    <string name="keyboard_height_desc">Sets the main QWERTY block height in dp. Extra height becomes padding above and below the row stack.</string>
+    <string name="key_height_label">Letter Key Height</string>
+    <string name="key_height_value">%1$ddp</string>
+    <string name="key_height_desc">Controls the visual height of letter keys and the linked spacebar row.</string>
+    <string name="key_text_size_label">Key Text Size</string>
+    <string name="key_text_size_value">%1$dsp</string>
+    <string name="key_text_size_desc">Sets key label text size directly. Key Height only caps it if the key is too short.</string>
+    <string name="row_gap_label">Row Gap</string>
+    <string name="row_gap_value">%1$ddp</string>
+    <string name="row_gap_desc">Controls vertical space between rows. If this needs more room, Keyboard Height raises live to match.</string>
+    <string name="number_row_label">Show Number Row</string>
+    <string name="number_row_desc">Adds 1–0 above QWERTY as extra keyboard height.</string>
+    <string name="number_row_symbol_hints_label">Number Row Symbols</string>
+    <string name="number_row_symbol_hints_desc">Show small shifted-symbol hints and long-press 1–0 for ! @ # $ % ^ &amp; * ( ).</string>
+    <string name="wider_spacebar_label">Wider Spacebar</string>
+    <string name="wider_spacebar_desc">Removes the comma and period keys from the main layout and keeps them in Symbols so Space gets more thumb room.</string>
+    <string name="arrow_row_label">Show Arrow Keys</string>
+    <string name="arrow_row_desc">Adds cursor movement keys along the bottom as extra keyboard height.</string>
+    <string name="landscape_mode_label">Landscape Keyboard Mode (Experimental)</string>
+    <string name="landscape_mode_desc">Side Dock turns the landscape keyboard into a tall panel on one screen edge so the app stays visible and usable beside it. The dock always shows a ▼ dock button that returns to Standard instantly.</string>
+    <string name="landscape_mode_standard">Standard\nbottom</string>
+    <string name="landscape_mode_dock_right">Right\nside dock</string>
+    <string name="landscape_mode_dock_left">Left\nside dock</string>
+    <string name="side_dock_width_value">Side Dock width: %1$d%% of screen</string>
+    <string name="side_dock_warning">Experimental: some apps or system modes may not handle a side keyboard panel. If anything misbehaves, tap the ▼ dock button on the panel or pick Standard bottom here.</string>
+    <string name="side_dock_schematic_desc">Diagram showing how the selected Side Dock mode places the keyboard relative to the app</string>
+    <string name="side_dock_schematic_standard">Keyboard along the bottom</string>
+    <string name="side_dock_schematic_dock">Docked panel · %1$d%% of screen</string>
+    <string name="numpad_label">Number Pad</string>
+    <string name="numpad_desc">A dedicated numeric layer. Add the "Num" button in the Action Bar editor to open it, or let it open automatically for numeric fields. The on-pad "ABC" key returns to letters.</string>
+    <string name="numpad_style_label">Number Pad style</string>
+    <string name="numpad_style_calculator">Calculator</string>
+    <string name="numpad_style_phone">Phone</string>
+    <!-- Mini grid previews so the digit layout difference is visible at a glance:
+         calculator puts 7-8-9 on top, phone puts 1-2-3 on top. -->
+    <string name="numpad_style_calculator_preview">Calculator\n7 8 9\n4 5 6\n1 2 3</string>
+    <string name="numpad_style_phone_preview">Phone\n1 2 3\n4 5 6\n7 8 9</string>
+    <string name="numpad_auto_open_label">Auto-open in numeric fields</string>
+    <string name="numpad_auto_open_desc">Show the Number Pad automatically for PIN, code, quantity, and phone-number fields.</string>
+    <string name="landscape_full_screen_label">Full-screen landscape keyboard</string>
+    <string name="landscape_full_screen_desc">Off (default) keeps the landscape keyboard to half the screen so the input field stays visible. On uses the full height.</string>
+    <string name="action_bar_label">Show Action Bar</string>
+    <string name="action_bar_desc">Adds the top Clipboard/settings bar as its own extra keyboard height.</string>
+    <string name="symbol_switches_toolbar_label">Symbol Switches in Action Bar</string>
+    <string name="symbol_switches_toolbar_desc">Add ABC/123 and symbol-page controls beside Clipboard. When enabled, EvoKB asks whether to remove the keyboard symbol key or keep both.</string>
+    <string name="remove_symbol_key_toolbar_label">Remove keyboard symbol key</string>
+    <string name="remove_symbol_key_toolbar_desc">When symbol switches live in the Action Bar, remove the bottom-row 123/ABC key and give the space to the spacebar.</string>
+    <string name="layout_block_editor_title">Block Editor</string>
+    <string name="layout_block_editor_desc">Use the live preview to see the keyboard stack, then hold and drag the handles to reorder blocks. This changes layout only, not individual key styling.</string>
+    <string name="spacebar_text_label">Custom Spacebar Text</string>
+    <string name="spacebar_text_desc">Display your own short label inside the spacebar.</string>
+    <string name="spacebar_text_hint">Spacebar label</string>
+
+    <!-- Theme settings -->
+    <string name="theme_section_label">Theme</string>
+    <string name="theme_key_style_editor_title">Key Style Editor</string>
+    <string name="theme_key_style_editor_desc">Use the live preview to select a key, then tune fill, text, borders, spacing, fonts, and effects below.</string>
+    <string name="theme_symbol_key_picker_label">Symbol Panel Keys</string>
+    <string name="theme_symbol_key_picker_desc">Pick any symbol from the Symbols panel to theme it with the same per-key options.</string>
+    <string name="theme_suggestion_bar_background_fill_label">Bar Background Fill</string>
+    <string name="theme_action_bar_background_fill_label">Bar Background Fill</string>
+    <string name="theme_emoji_bar_background_fill_label">Emoji Bar Background Fill</string>
+    <string name="theme_number_row_background_fill_label">Number Row Background Fill</string>
+    <string name="theme_arrow_row_background_fill_label">Arrow Row Background Fill</string>
+    <string name="theme_scrolling_text_row_background_fill_label">Scrolling Text Row Background Fill</string>
+    <string name="theme_scrolling_text_row_background_fill_desc">Set the background fill color for the scrolling text row (marquee bar).</string>
+    <string name="theme_global_settings_section_title">Global Settings</string>
+    <string name="theme_global_settings_section_desc">Theme-wide colors and default key background behavior.</string>
+    <string name="theme_keyboard_background_label">Keyboard Background Color</string>
+    <string name="theme_keyboard_background_desc">Change the whole keyboard canvas color. Adaptive mode can derive dark/light-aware defaults from it.</string>
+    <string name="theme_pick_background_image">Pick image</string>
+    <string name="theme_clear_background_image">Clear image</string>
+    <string name="theme_readjust_background_image">Readjust background</string>
+    <string name="theme_background_blur_label">Background image blur</string>
+    <string name="theme_background_image_scale_label">Image scale</string>
+    <string name="theme_background_image_offset_x_label">Horizontal position</string>
+    <string name="theme_background_image_offset_y_label">Vertical position</string>
+    <string name="theme_background_editor_title">Adjust background image</string>
+    <string name="theme_background_editor_hint">Preview the keyboard, then adjust scale, crop position, blur, and overlay before applying.</string>
+    <string name="theme_background_editor_apply">Apply background</string>
+    <string name="theme_background_overlay_color_label">Overlay color</string>
+    <string name="theme_background_overlay_opacity_label">Overlay opacity</string>
+    <string name="theme_background_image_selected">Keyboard background image selected</string>
+    <string name="theme_adaptive_colors_label">Adaptive Colors</string>
+    <string name="theme_adaptive_colors_desc">When on, EvoKB derives dark/light-aware fills and text from the keyboard background. Turn off to manually control supporting surfaces.</string>
+    <string name="theme_adaptive_value">Adaptive</string>
+    <string name="theme_spacebar_text_label">Custom Spacebar Text</string>
+    <string name="theme_spacebar_text_desc">Display your own short label inside the spacebar. This changes the look only; Space still types normally.</string>
+    <string name="theme_spacebar_text_hint">Spacebar label</string>
+    <string name="theme_spacebar_text_size_default">Spacebar Text Size</string>
+    <string name="theme_spacebar_text_size_value">Spacebar Text Size: %1$dsp</string>
+    <string name="theme_spacebar_waveform_label">Voice waveform color</string>
+    <string name="theme_spacebar_waveform_desc">Color of the live waveform shown in the spacebar while speech-to-text is listening. Leave default to follow Adaptive Colors.</string>
+    <string name="theme_key_borders_label">Key Backgrounds</string>
+    <string name="theme_key_borders_desc">Quick shortcut: fill every key with a background, or clear it for floating letters. Fine-tune the color with All Key Background Fill below. Borders are separate.</string>
+    <string name="theme_all_key_fill_label">All Key Background Fill</string>
+    <string name="theme_all_key_fill_desc">Fill color for all keys. This is what shows the key background — a transparent fill means floating letters. Individual keys can override this.</string>
+    <string name="theme_all_key_border_label">All Keys Border</string>
+    <string name="theme_all_key_border_desc">Outline every key. Works with or without key backgrounds. Individual keys can override this.</string>
+    <string name="theme_all_key_text_color_label">All Key Text Color</string>
+    <string name="theme_all_key_text_color_desc">Text and icon color for every key. Leave it on Auto to adapt to the keyboard background. Individual keys can override this.</string>
+    <string name="theme_all_key_pressed_label">All Key Pressed Color</string>
+    <string name="theme_all_key_pressed_desc">Fill color shown while a key is pressed/tapped. Individual keys can override this.</string>
+    <string name="theme_all_key_border_width_zero">Border width: Off</string>
+    <string name="theme_keycaps_section_title">Keycaps</string>
+    <string name="theme_keycaps_section_desc">Keyboard-wide keycap shape options. Individual keys can override these when selected above.</string>
+    <string name="theme_keycaps_global_3d_label">3D</string>
+    <string name="theme_keycaps_global_3d_desc">Render all keys as chunky raised 3D keycaps.</string>
+    <string name="theme_effects_section_title">Effects</string>
+    <string name="theme_effects_section_desc">Visual-only keyboard effects. Because yes, we know they are effects.</string>
+    <string name="theme_horror_key_effect_label">Blood</string>
+    <string name="theme_horror_key_effect_desc">Tonight’s the night.</string>
+    <string name="theme_ares_key_effect_label">Ares</string>
+    <string name="theme_ares_key_effect_desc">Experimental full-key red ripple/glow from the released key.</string>
+    <string name="theme_signal_loss_key_effect_label">Signal Loss</string>
+    <string name="theme_signal_loss_key_effect_desc">Fast text glitch with cyan/magenta split on the released key plus left/right.</string>
+    <string name="theme_encrypted_key_effect_label">Encrypted</string>
+    <string name="theme_encrypted_key_effect_desc">Constant visual-only label scramble. Typing stays normal.</string>
+    <string name="theme_rgb_key_effect_label">RGB Lyfe</string>
+    <string name="theme_rgb_key_effect_desc">The lights make it run better.</string>
+    <string name="theme_living_key_effect_label">Living Keys</string>
+    <string name="theme_living_key_effect_desc">Round buttons, gently floating letters, and soft ripples when touched.</string>
+    <string name="theme_editor_no_selection">Tap a key above to edit it.</string>
+    <string name="theme_editor_selected">Editing: %1$s</string>
+    <string name="theme_token_value">Token: %1$s</string>
+    <string name="theme_key_background_override_label">Key Background Override</string>
+    <string name="theme_key_background_override_desc">Make this key ignore the main Key Backgrounds setting. Use it to hide one key when the main setting is on, or show one key when the main setting is off.</string>
+    <string name="theme_key_background_visible_label">Key Background</string>
+    <string name="theme_key_background_visible_desc">Toggle this key’s filled background. Changing it automatically makes it an individual override.</string>
+    <string name="theme_key_background_override_switch">Override main setting</string>
+    <string name="theme_key_background_following_default">Following main setting</string>
+    <string name="theme_key_background_following_value">Following main setting: %1$s</string>
+    <string name="theme_key_caps_3d_label">3D</string>
+    <string name="theme_key_caps_3d_desc">Render this key as a chunky raised 3D keycap. Overrides the global Keycaps setting.</string>
+    <string name="theme_key_background_override_value">Show borders/background for this key</string>
+    <string name="theme_option_fill_color">Fill color</string>
+    <string name="theme_option_pressed_color">Pressed color</string>
+    <string name="theme_option_text_color">Text color</string>
+    <string name="theme_option_border_color">Border color</string>
+    <string name="theme_option_font_size">Font size</string>
+    <string name="theme_option_font_override">Override font family</string>
+    <string name="theme_global_font_label">Overall keyboard font</string>
+    <string name="theme_global_font_desc">Choose or import a font for the whole keyboard. Individual key fonts still override this.</string>
+    <string name="theme_global_font_applied">Applied global font: %1$s</string>
+    <string name="theme_global_font_cleared">Cleared global keyboard font.</string>
+    <string name="theme_color_hint">#RRGGBB or #AARRGGBB</string>
+    <string name="theme_color_default">Default</string>
+    <string name="theme_pick_color">Pick</string>
+    <string name="theme_effect_colors_label">Effect Colors</string>
+    <string name="theme_effect_colors_desc">Pick custom colors for the key effect turned on above. Leave a color on Default to keep the effect\'s built-in look.</string>
+    <string name="theme_effect_colors_hint">Turn on a key effect above to customize its colors.</string>
+    <string name="color_picker_current_color">Current Color</string>
+    <string name="color_picker_clear">Clear</string>
+    <string name="color_picker_opacity">Opacity</string>
+    <string name="theme_border_width_zero">Border width: Default</string>
+    <string name="theme_border_width_value">Border width: %1$ddp</string>
+    <string name="theme_font_size_default">Font size: Default</string>
+    <string name="theme_font_size_value">Font size: %1$dsp</string>
+    <string name="theme_letter_spacing_default">Letter spacing: Default</string>
+    <string name="theme_letter_spacing_value">Letter spacing: %1$+.2fem</string>
+    <string name="theme_font_family_hint">sans, serif, monospace…</string>
+    <string name="theme_font_default">Default font</string>
+    <string name="theme_select_font">Select Font</string>
+    <string name="theme_import_font">Import Font</string>
+    <string name="theme_clear_font">Clear Font</string>
+    <string name="theme_font_imported">Imported %1$s</string>
+    <string name="theme_font_import_failed">Could not import that font.</string>
+    <string name="theme_bold_label">Bold</string>
+    <string name="theme_italic_label">Italic</string>
+    <string name="theme_clear_key">Clear This Key Theme</string>
+    <string name="theme_reset_all">Reset All Themes</string>
+    <string name="layout_reset_all">Reset Layout</string>
+    <string name="input_reset_all">Reset Input</string>
+    <string name="suggestion_bar_always_show_label">Suggestion Bar: Always Show</string>
+    <string name="suggestion_bar_always_show_desc">Keep the suggestion row visible even when there are no current word suggestions. Turn off to auto-hide it until suggestions appear.</string>
+    <string name="theme_key_cleared">Key theme cleared.</string>
+    <string name="theme_all_reset">All theme overrides reset.</string>
+    <string name="layout_all_reset">Layout settings reset.</string>
+    <string name="input_all_reset">Input settings reset.</string>
+    <string name="layout_reset_failed">Layout reset could not be saved.</string>
+    <string name="input_reset_failed">Input reset could not be saved.</string>
+
+    <!-- Feedback settings -->
+    <string name="feedback_section_label">Feedback</string>
+    <string name="vibrate_on_keypress_label">Vibrate on Keypress</string>
+    <string name="vibrate_on_keypress_desc">Adds a small haptic pulse when you tap a key.</string>
+    <string name="vibration_strength_label">Vibration</string>
+    <string name="vibration_strength_value">%1$s · %2$d%%</string>
+    <string name="vibration_strength_off">Off</string>
+    <string name="vibration_strength_light">Light</string>
+    <string name="vibration_strength_default">Default</string>
+    <string name="vibration_strength_strong">Strong</string>
+    <string name="sound_on_keypress_label">Sound on Keypress</string>
+    <string name="sound_on_keypress_desc">Plays Android’s keyboard click sound when you tap a key.</string>
+    <string name="hold_delete_label">Hold Delete to Repeat</string>
+    <string name="hold_delete_desc">Keep deleting characters while backspace is held down.</string>
+    <string name="double_space_period_label">Double Space Punctuation</string>
+    <string name="double_space_period_desc">Double-tap Space to replace the previous space with smart punctuation and a space.</string>
+
+    <!-- Debug mode -->
+    <string name="debug_section_label">Developer</string>
+    <string name="debug_mode_label">Debug Options Row</string>
+    <string name="debug_mode_desc">Shows a temporary debug-options bar above the keyboard. You can also use the toggles below.</string>
+    <string name="debug_show_touches_label">Show Touches</string>
+    <string name="debug_show_touches_desc">Draws a fading ring and key label where each keyboard tap lands.</string>
+    <string name="debug_overlay_label">Calibration Overlay</string>
+    <string name="debug_overlay_desc">Shows learned key offsets, heat spots, and tap resolution while Debug Mode is active.</string>
+    <string name="debug_interaction_log_label">Interaction Log</string>
+    <string name="debug_interaction_log_desc">Start a recording session, then stop to save every keyboard interaction to an app-private local file.</string>
+    <string name="debug_interaction_log_start">Start Log</string>
+    <string name="debug_interaction_log_stop">Stop + Save</string>
+    <string name="debug_interaction_log_started">Interaction log started.</string>
+    <string name="debug_interaction_log_saved">Interaction log saved.</string>
+    <string name="debug_interaction_log_none">No interaction log saved yet.</string>
+    <string name="debug_interaction_log_recording">Recording interaction log… stop to write the file.</string>
+    <string name="debug_interaction_log_latest">Latest log: %1$s</string>
+
+    <!-- Calibration screen -->
+    <string name="calibration_instruction">Type the phrase naturally. No highlighted keys — just use your normal thumb motion.</string>
+    <string name="calibration_progress">Phrase %1$d of %2$d</string>
+    <string name="calibration_sentence_complete">Sentence %1$d complete</string>
+    <string name="calibration_review_prompt_continue">Tap spots are shown on the keyboard. Continue?</string>
+    <string name="calibration_review_prompt_finish">Tap spots are shown on the keyboard. Finish?</string>
+    <string name="btn_continue">Continue</string>
+    <string name="calibration_complete">Calibration complete! Your keyboard is now personalized.</string>
+    <string name="btn_finish">Finish</string>
+    <string name="btn_skip">Skip</string>
+    <string name="emoji_bar_label">Emoji Bar</string>
+    <string name="emoji_bar_desc">Adds a themed emoji strip with a chevron picker.</string>
+    <string name="emoji_favorites_label">Favorite Emojis</string>
+    <string name="emoji_favorites_desc">These fill the Emoji Bar. Paste emojis separated by spaces; up to 12 are saved.</string>
+
+    <!-- Pre-release polish / navigation -->
+    <string name="tab_setup">Setup</string>
+    <string name="tab_adaptive">Adaptive</string>
+    <string name="tab_presets">Presets</string>
+    <string name="tab_test">Test</string>
+    <string name="tab_input">Input</string>
+    <string name="tab_layout">Layout</string>
+    <string name="tab_theme">Theme</string>
+    <string name="reset_confirm_title">Reset %1$s?</string>
+    <string name="reset_confirm_message">This resets all %1$s settings to their defaults. This can\'t be undone.</string>
+    <string name="reset_confirm_confirm">Reset</string>
+    <string name="reset_confirm_cancel">Cancel</string>
+    <string name="reset_section_desc">Reset this section</string>
+    <string name="tab_feedback">Feedback</string>
+    <string name="tab_config">Config</string>
+    <string name="tab_dictionary">Dictionary</string>
+    <string name="tab_notes">Notes</string>
+    <string name="tab_clipboard">Clipboard</string>
+    <string name="tab_dev">Dev</string>
+
+    <string name="notes_section_desc">Save notes here and paste them straight from the keyboard\'s Notes button. Stored locally, never uploaded.</string>
+    <string name="notes_new_button">+ New Note</string>
+    <string name="notes_empty">No notes yet — tap + New Note to create your first one.</string>
+
+    <string name="clipboard_section_desc">Clips captured while you copy text. Tap a clip to copy it again, long-press to star, unstar, or delete. Starred clips never expire. Stored locally, never uploaded.</string>
+    <string name="clipboard_empty">No clips yet — text you copy while typing will show up here.</string>
+
+    <string name="user_dictionary_desc">Your own quick-access words and phrases. When what you type is very close to one, it appears in the suggestion bar — tap it to insert the whole thing.</string>
+    <string name="user_dictionary_enable_label">Suggest my dictionary</string>
+    <string name="user_dictionary_enable_desc">Show matching dictionary entries in the suggestion bar while typing. Turn off to keep entries saved but hidden.</string>
+    <string name="user_dictionary_add_hint">Add a word or phrase…</string>
+    <string name="user_dictionary_add">Add</string>
+    <string name="user_dictionary_entries_label">Saved entries</string>
+    <string name="user_dictionary_empty">No entries yet. Add words or phrases above and they\'ll show up as suggestions when you type something close to them.</string>
+    <string name="user_dictionary_clear">Clear All</string>
+    <string name="adaptive_helpers_title">Adaptive Helpers</string>
+    <string name="presets_section_title">Presets</string>
+    <string name="presets_section_desc">Choose a built-in keyboard layout, or save your current layout, features, and theme to switch back to later.</string>
+    <string name="presets_placeholder">Preset editor coming soon.</string>
+    <string name="preset_tab_system">Built-in Presets</string>
+    <string name="preset_tab_user">Saved Setups</string>
+    <string name="preset_save_current">Save current setup</string>
+    <string name="preset_import">Import setup</string>
+    <string name="preset_export_all">Export all</string>
+    <string name="preset_user_empty">No saved setups yet. Choose Save current setup to keep this keyboard configuration.</string>
+    <string name="magnet_keys_label">Magnet Keys</string>
+    <string name="magnet_keys_desc">Let nearby keys gently attract thumb taps. This is experimental and can make Edge keys feel easier to hit.</string>
+    <string name="input_section_title">Input</string>
+    <string name="input_section_desc">Control typing input behavior, including Swipe to Text training and live swipe recognition.</string>
+    <string name="input_terminal_ctrl_label">Terminal Ctrl</string>
+    <string name="input_terminal_ctrl_desc">A Ctrl-style terminal key (left of A, above Shift) for combos like Ctrl+C, Ctrl+X, Ctrl+A, and Ctrl+Z. Hold it to open Terminal Symbols.</string>
+    <string name="input_terminal_symbols_label">Terminal Symbols</string>
+    <string name="input_terminal_symbols_desc">Hold the Terminal Ctrl key to open shell operators and Linux/Windows command phrase shortcuts. Requires Terminal Ctrl. Off by default.</string>
+    <string name="suggestion_bar_label">Suggestion Bar</string>
+    <string name="suggestion_bar_desc">Show tappable word suggestions while normal typing. This does not auto-correct or replace text unless you tap a suggestion.</string>
+    <string name="suggestion_count_label">Suggestions shown</string>
+    <string name="suggestion_count_value">%1$d</string>
+    <string name="suggestion_count_desc">How many suggestions fit in the bar (3–6). Fewer means wider, easier-to-tap buttons.</string>
+    <string name="autocorrect_label">Autocorrect</string>
+    <string name="autocorrect_desc">When you press space, replace close typos with the nearest dictionary word. Enabled by default.</string>
+    <string name="gesture_typing_label">Swipe to Text</string>
+    <string name="gesture_typing_desc">Swipe across letters to turn gestures into text using your local trained samples.</string>
+    <string name="trainers_section_label">Trainers</string>
+    <string name="trainers_section_desc">Train custom models for gesture typing, handwriting recognition, and pronunciation.</string>
+    <string name="open_gesture_lab">Open Swipe to Text Lab</string>
+    <string name="open_writer_trainer">Open Writer Trainer (handwriting)</string>
+    <string name="open_rhotacism_trainer">Open Rhotacism Trainer (pronunciation)</string>
+    <string name="gesture_trail_section_title">Gesture Trail</string>
+    <string name="gesture_trail_section_desc">Customize the visible swipe trail used while gesture typing.</string>
+    <string name="gesture_trail_toggle_label">Gesture trail</string>
+    <string name="gesture_trail_toggle_desc">Show the swipe trail while gesture typing.</string>
+    <string name="gesture_trail_color_placeholder">Trail color</string>
+    <string name="gesture_trail_color_value">Trail color: %1$s</string>
+    <string name="gesture_trail_color_desc">Uses the same color picker as the rest of the theme editor.</string>
+    <string name="gesture_trail_size_placeholder">Trail size</string>
+    <string name="gesture_trail_size_value">Trail size: %1$ddp</string>
+    <string name="gesture_trail_opacity_placeholder">Trail opacity</string>
+    <string name="gesture_trail_opacity_value">Trail opacity: %1$d%%</string>
+    <string name="gesture_lab_title">Swipe to Text Lab</string>
+    <string name="gesture_lab_intro">Game mode: EvoKB gives you a target word. Swipe it on the canvas, then save the sample. You can also swipe any word and manually save it as a labeled sample. Test Mode ranks saved samples without touching the live keyboard.</string>
+
+    <string name="theme_rgb_speed_placeholder">RGB speed</string>
+    <string name="theme_rgb_speed_value">RGB speed: %1$d/10</string>
+    <string name="theme_rgb_speed_desc">Controls how quickly RGB Lyfe cycles through colors.</string>
+    <string name="theme_background_disabled_adaptive">Background image controls are disabled while Adaptive Colors is on.</string>
+    <string name="theme_effect_animation_label">Effect Animation</string>
+    <string name="theme_effect_animation_desc">How often key effects and the scrolling text row repaint. Lower smoothness saves battery and keeps the rest of the phone responsive while typing.</string>
+    <string name="theme_effect_animation_smooth">Smooth</string>
+    <string name="theme_effect_animation_balanced">Balanced</string>
+    <string name="theme_effect_animation_saver">Power saver</string>
+    <string name="sentence_caps_label">Auto-Capitalize Sentences</string>
+    <string name="sentence_caps_desc">Automatically capitalize the first letter after a period, question mark, exclamation point, or new line.</string>
+    <string name="shift_word_case_cycle_label">Shift Cycles Word Case</string>
+    <string name="shift_word_case_cycle_desc">When typing a word, tapping Shift cycles its case: lowercase → Capitalized → UPPERCASE → lowercase. Double-tap Shift for caps lock still works.</string>
+    <string name="arrow_word_jump_label">Double-Tap Arrows Jump by Word</string>
+    <string name="arrow_word_jump_desc">Quickly double-tap the left or right arrow key to jump the cursor by a whole word instead of a single character.</string>
+    <string name="long_press_delay_label">Long-Press Delay: %1$d ms</string>
+    <string name="long_press_delay_desc">How long to hold a key before its popup (alternate symbols, accents) opens.</string>
+    <string name="writer_commit_delay_label">Writer Commit Pause: %1$d ms</string>
+    <string name="writer_commit_delay_desc">How long the Writer waits after you lift the pen before recognizing and committing what you wrote.</string>
+
+    <string name="tab_about">About</string>
+    <string name="about_section_label">About EvoKB</string>
+    <string name="about_feature_guide_button">Open Feature Guide</string>
+    <string name="about_intro">EvoKB is a customizable Android keyboard built to feel personal, adaptive, and comfortable from the first install.</string>
+    <string name="about_features_text">• Learns where your thumbs naturally tap
+• Helps rescue near-miss taps without changing how the keys look
+• Custom themes, colors, key styles, and effects
+• Add your own keyboard background image with blur and overlay
+• Adjustable keyboard size, key height, text size, and row spacing
+• Optional number row, arrow row, emoji bar, action bar, terminal bar, and suggestion bar
+• Swipe to Text gesture typing with training support
+• Voice typing with a live waveform shown right in the spacebar
+• Your own dictionary of quick-access words and phrases
+• Choose how many suggestions appear in the bar
+• Side swipes for symbol pages
+• Custom spacebar text and scrolling banner text
+• Cursor Lens for easier cursor movement
+• Import and export keyboard setups
+• Designed for local, on-device customization</string>
+
+    <!-- Support EvoKB / Supporter Key (see TASKS/evokb-supporter-key-companion-app.md) -->
+    <string name="support_section_label">Support EvoKB</string>
+    <string name="support_intro">EvoKB is independent, ad-free, and tracking-free. If it helps you type better, you can support development with the optional EvoKB Supporter Key. Nothing is ever locked behind support.</string>
+    <string name="support_get_key_button">Get Supporter Key</string>
+    <string name="support_status_active">Supporter Key active. Thank you for supporting EvoKB.</string>
+    <string name="support_status_unverified">Supporter Key could not be verified. Please install it from Google Play.</string>
+
+    <string name="about_credits_label">Credits &amp; licenses</string>
+    <string name="about_credits_text">EvoKB is built with open platforms, libraries, and data. We gratefully acknowledge the people and projects below.
+\n\n<b>HUMAN ACKNOWLEDGEMENTS</b>
+\n•  Mike — inspiration for the Side Dock feature.
+\n\n<b>PLATFORM &amp; BUILD</b>
+\n•  Android platform APIs (Google) — keyboard, input-method, and on-device speech framework.
+\n•  AndroidX Core and AppCompat (Apache License 2.0) — compatibility helpers and settings UI.
+\n•  Material Components for Android (Apache License 2.0) — base app and settings theme.
+\n•  Kotlin, Gradle, and the Android Gradle Plugin (Apache License 2.0) — language and build tooling.
+\n•  JUnit (Eclipse Public License 1.0) — local unit tests.
+\n\n<b>SPEECH &amp; EMOJI</b>
+\n•  Speech to Text uses Android SpeechRecognizer / RecognizerIntent; recognition is performed by the speech service installed on your device.
+\n•  Emoji are rendered with your device’s system emoji font. EvoKB provides only the picker and panel UI.
+\n\n<b>FONTS</b>
+\n•  Noto Sans Symbols 2 (Google) — bundled symbol-glyph subsets shown when system or user-selected fonts lack reliable symbols. Licensed under the SIL Open Font License 1.1 (full text in assets/fonts/OFL-NotoSansSymbols2.txt).
+\n\n<b>WORD &amp; EMOJI DATA</b>
+\n•  Word-frequency ranking is derived from Peter Norvig’s count_1w.txt unigram data (norvig.com/ngrams), based on the Google Web Trillion Word Corpus.
+\n•  English word lists for suggestions and validation are derived from SCOWL (Spell Checker Oriented Word Lists) by Kevin Atkinson, via the Debian wamerican / wbritish dictionaries, under their permissive license.
+\n•  Emoji code points and skin-tone sequences are sourced from the Unicode Character Database, © Unicode, Inc., used under the Unicode License.
+\n•  EvoKB’s word assets are generated from these sources by tools/gen_common_words.py; the original corpora are not redistributed in full.
+\n\nAll other application code, layouts, themes, and tools in EvoKB are original work. If a future build adds copied code, models, dictionaries, fonts, or datasets from another project, list that project and its license here before release.</string>
+
+    <string name="mirror_input_field_label">Mirror Input Field</string>
+    <string name="mirror_input_field_desc">Show a themed preview field above the keyboard with the current typed text. Off by default.</string>
+    <string name="hold_letters_for_symbols_label">Hold letters for symbols</string>
+    <string name="hold_letters_for_symbols_desc">Show small symbol hints on letter keys and insert the hinted symbol when you hold a letter.</string>
+    <string name="scrollable_symbols_label">Scrollable symbols</string>
+    <string name="scrollable_symbols_desc">Replace the normal 1st/2nd symbol pages with one packed scrollable symbol layout.</string>
+    <string name="scrollable_symbols_all_label">All keyboard symbols</string>
+    <string name="scrollable_symbols_all_desc">Add a larger symbol library to the scrollable layout: math, currency, arrows, brackets, typographic marks, bullets, and technical symbols.</string>
+    <string name="scrollable_symbols_horizontal">Horizontal</string>
+    <string name="scrollable_symbols_vertical">Vertical</string>
+    <string name="theme_key_hint_color_label">Key hint color</string>
+    <string name="theme_key_hint_color_desc">Color for small secondary labels on keys, including number-row symbol hints and hold-letter symbol hints. Leave clear to auto-blend from key text.</string>
+    <string name="theme_cursor_lens_color_label">Lens color</string>
+    <string name="theme_panels_section_title">Panels</string>
+    <string name="theme_panels_section_desc">Theme the panels that open over the keyboard: symbols, emoji, calculator, clipboard, notes and writer. Leave a value clear to follow the keyboard background or auto-contrast.</string>
+    <string name="theme_panel_background_fill_label">Panel background</string>
+    <string name="theme_panel_button_fill_label">Panel button fill</string>
+    <string name="theme_panel_button_pressed_label">Panel button pressed fill</string>
+    <string name="theme_panel_text_color_label">Panel text &amp; icon color</string>
+    <string name="theme_panel_border_color_label">Panel button border color</string>
+    <string name="theme_panel_border_width_zero">Panel button border width: Default</string>
+    <string name="theme_panel_border_width_value">Panel button border width: %1$ddp</string>
+
+    <!-- Double-tap Delete Word -->
+    <string name="double_tap_delete_label">Double-tap Delete for Word</string>
+    <string name="double_tap_delete_desc">Tap delete key twice quickly to delete the entire last word.</string>
+    <string name="double_tap_delete_sensitivity_label">Double-tap Sensitivity: %1$d ms</string>
+    <string name="double_tap_delete_sensitivity_desc">How quickly you must tap delete twice to delete a word. Lower = faster taps required.</string>
+    <string name="selection_backspace_label">Smart Selection Backspace</string>
+    <string name="selection_backspace_desc">With text selected, Backspace deletes the last word of the selection (and keeps the rest selected) instead of clearing the whole thing. Off = Backspace clears the selection.</string>
+    <string name="selection_backspace_double_clear_label">Double-tap Clears Selection</string>
+    <string name="selection_backspace_double_clear_desc">With text selected, a quick double Backspace deletes the entire selected range at once.</string>
+    <string name="hide_keyboard_preview">Hide keyboard preview</string>
+    <string name="show_keyboard_preview">Show keyboard preview</string>
+</resources>

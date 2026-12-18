@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/section_dictionary"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="16dp"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@drawable/dk_card_modern"
+    android:visibility="gone">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/tab_dictionary"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:textColor="@color/dk_text_secondary"
+        android:textAllCaps="true"
+        android:letterSpacing="0.12" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="@string/user_dictionary_desc"
+        android:textColor="@color/dk_text_secondary"
+        android:textSize="13sp"
+        android:lineSpacingMultiplier="1.25" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/user_dictionary_enable_label"
+                android:textColor="@color/dk_text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="@string/user_dictionary_enable_desc"
+                android:textColor="@color/dk_text_secondary"
+                android:textSize="12sp"
+                android:lineSpacingMultiplier="1.25" />
+        </LinearLayout>
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/sw_user_dictionary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <EditText
+            android:id="@+id/edit_user_phrase"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/dk_input_modern"
+            android:hint="@string/user_dictionary_add_hint"
+            android:inputType="textCapSentences|textMultiLine"
+            android:maxLines="3"
+            android:padding="12dp"
+            android:textColor="@color/dk_text_primary"
+            android:textColorHint="@color/dk_text_secondary"
+            android:textSize="15sp" />
+
+        <Button
+            android:id="@+id/btn_add_user_phrase"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/dk_button_primary"
+            android:text="@string/user_dictionary_add"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="@string/user_dictionary_entries_label"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:textColor="@color/dk_text_secondary"
+        android:textAllCaps="true"
+        android:letterSpacing="0.12" />
+
+    <TextView
+        android:id="@+id/tv_user_phrase_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/user_dictionary_empty"
+        android:textColor="@color/dk_text_secondary"
+        android:textSize="13sp"
+        android:lineSpacingMultiplier="1.25" />
+
+    <LinearLayout
+        android:id="@+id/user_phrase_list"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="vertical" />
+
+    <Button
+        android:id="@+id/btn_clear_user_phrases"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/dk_button_danger"
+        android:text="@string/user_dictionary_clear"
+        android:textAllCaps="false"
+        android:textColor="@color/dk_text_primary" />
+</LinearLayout>

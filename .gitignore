@@ -1,0 +1,38 @@
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+*.apk
+.DS_Store
+*.idsig
+*.backup-*
+bug-video.mp4
+artifacts/
+
+# On-device LLM model assets (large; ship via release pipeline, not git)
+app/src/main/assets/llm/textfixer.onnx
+app/src/main/assets/llm/vocab.json
+app/src/main/assets/llm/model_card.json
+logs/
+driftkey-debug.keystore
+.claude/settings.local.json
+
+# Signing material and credentials — never commit. Release signing credentials live in
+# ~/.gradle/gradle.properties (see BUILDING.md "Release signing setup").
+*.key
+*.jks
+*.keystore
+*.p12
+*.pepk
+signing.properties
+keystore.properties
+
+# Personal config backup archives (may contain notes/dictionary content)
+evokb-backup-*.zip
+
+# Dropped on-device LLM project — kept locally, no longer tracked
+keyboard-llm/
+
+# Documents synced from Obsidian vault via bind mount (source of truth is vault)
+documents/

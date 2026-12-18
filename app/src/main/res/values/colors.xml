@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="dk_background">#FF030303</color>
+    <color name="dk_surface">#FF101010</color>
+    <color name="dk_primary">#FF191919</color>
+    <!-- Signature ice-blue accent shared with the keyboard (trail, cursor lens, popups). -->
+    <color name="dk_accent">#FF7DD3FC</color>
+    <color name="dk_accent_dim">#332E5A70</color>
+    <color name="dk_text_primary">#FFFFFFFF</color>
+    <color name="dk_text_secondary">#FF8F8F8F</color>
+    <color name="dk_button_fill">#FF1C1E22</color>
+    <color name="dk_button_stroke">#2EFFFFFF</color>
+    <color name="dk_divider">#33FFFFFF</color>
+
+    <!-- Keyboard colors -->
+    <color name="key_normal">#FF171717</color>
+    <color name="key_pressed">#FF2B2B2B</color>
+    <color name="key_special">#FF111111</color>
+    <color name="key_highlight">#FFEDEDED</color>
+    <color name="key_text">#FFFFFFFF</color>
+    <color name="keyboard_background">#FF050505</color>
+</resources>

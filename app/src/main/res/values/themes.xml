@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DriftKey" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/dk_primary</item>
+        <item name="colorPrimaryVariant">@color/dk_surface</item>
+        <item name="colorOnPrimary">@color/dk_text_primary</item>
+        <item name="colorSecondary">@color/dk_accent</item>
+        <item name="colorOnSecondary">@color/dk_background</item>
+        <item name="android:colorBackground">@color/dk_background</item>
+        <item name="android:windowBackground">@color/dk_background</item>
+        <!-- Seamless edge-to-edge dark chrome. -->
+        <item name="android:statusBarColor">@color/dk_background</item>
+        <item name="android:navigationBarColor">@color/dk_background</item>
+        <!-- Ice-blue accent on every switch, seekbar, checkbox and text cursor,
+             so controls look identical across all settings screens. -->
+        <item name="colorAccent">@color/dk_accent</item>
+        <item name="colorControlActivated">@color/dk_accent</item>
+        <item name="colorControlHighlight">@color/dk_accent_dim</item>
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <!-- Uniform default button look for any Button without an explicit background. -->
+        <item name="materialButtonStyle">@style/Widget.DriftKey.Button</item>
+        <item name="android:textViewStyle">@style/Widget.DriftKey.TextView</item>
+    </style>
+
+    <style name="Theme.DriftKey.NoActionBar" parent="Theme.DriftKey" />
+
+    <style name="Widget.DriftKey.Button" parent="Widget.MaterialComponents.Button">
+        <item name="backgroundTint">@color/dk_button_fill</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="strokeColor">@color/dk_button_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">@color/dk_text_primary</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:insetTop">4dp</item>
+        <item name="android:insetBottom">4dp</item>
+    </style>
+
+    <style name="Widget.DriftKey.TextView" parent="android:Widget.TextView">
+        <item name="android:textColor">@color/dk_text_primary</item>
+    </style>
+</resources>

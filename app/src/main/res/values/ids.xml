@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- NoteEditorActivity builds its views programmatically. These IDs must be stable
+         across activity recreation so Android's view instance-state save/restore keeps
+         the user's draft text alive through rotation and background process death
+         (View.generateViewId() is NOT stable and silently disables restoration). -->
+    <item name="note_editor_root" type="id" />
+    <item name="note_editor_title" type="id" />
+    <item name="note_editor_body" type="id" />
+</resources>
