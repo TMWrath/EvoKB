@@ -89,7 +89,8 @@ class PresetPayloadsTest {
         val blank = PresetPayloads.blankSlateValues()
 
         assertFalse(blank["holdLettersForSymbols"] as Boolean)
-        assertFalse(blank["scrollableSymbolsEnabled"] as Boolean)
+        // Scrolling is the only Symbols layout, even with optional helpers off.
+        org.junit.Assert.assertTrue(blank["scrollableSymbolsEnabled"] as Boolean)
         assertFalse(blank["scrollableSymbolsAllSymbols"] as Boolean)
         assertFalse(blank["symbolSwitchesInToolbar"] as Boolean)
         assertFalse(blank["removeSymbolKeyWhenInToolbar"] as Boolean)

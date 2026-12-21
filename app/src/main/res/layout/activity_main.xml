@@ -1677,6 +1677,16 @@
             android:layout_marginTop="16dp"
             android:orientation="vertical">
 
+            <Button
+                android:id="@+id/check_updates"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/dk_button_primary"
+                android:text="Check for updates"
+                android:textAllCaps="false"
+                android:textColor="@color/dk_text_primary" />
+
             <!-- Support EvoKB / Supporter Key card -->
             <LinearLayout
                 android:id="@+id/card_support"

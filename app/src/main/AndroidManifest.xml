@@ -8,6 +8,7 @@
          see the Supporter Key app even when it is installed, and supporter status always reads
          NOT_INSTALLED on API 30+. -->
     <queries>
+        <package android:name="com.tmwrath.tmw" />
         <package android:name="com.tmwrath.evokb.supporter" />
     </queries>
 

@@ -155,6 +155,17 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        findViewById<Button>(R.id.check_updates).setOnClickListener {
+            // The IME has no Internet permission. Only hand off the fixed project ID.
+            val companion = Intent().setClassName("com.tmwrath.tmw", "com.tmwrath.tmw.UpdateActivity")
+                .putExtra("project", "com.tmwrath.evokb")
+            runCatching { startActivity(companion) }.onFailure {
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://github.com/TMWrath/EvoKB/releases"))) }.onFailure {
+                    Toast.makeText(this, "Install T.M. Wrath or a browser to check for updates.", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
         enableImmersiveMode()
         applySystemBarPadding(R.id.drawer_layout, applyTop = true, applyBottom = true)
         applySystemBarPadding(R.id.nav_drawer, applyTop = true, applyBottom = true)
