@@ -91,7 +91,7 @@ class KeyboardView @JvmOverloads constructor(
         // Long enough to move between letters when writing a whole word without
         // the recognizer committing mid-word.
 
-        private const val LIVING_RIPPLE_DURATION_MS = 760L
+        private const val LIVING_RIPPLE_DURATION_MS = LivingMotion.LIFETIME
         private const val CURSOR_DRAG_START_DP = 10f
         // Vertical trackpad step is deliberately coarser than the horizontal char step
         // (~line height) so diagonal drags rarely trigger accidental line jumps.
@@ -2627,7 +2627,7 @@ class KeyboardView @JvmOverloads constructor(
         val rgbKeyEffectActive = keyboardTheme.keyEffect == KeyboardTheme.EFFECT_RGB_KEYS
         val livingKeyEffectActive = keyboardTheme.keyEffect == KeyboardTheme.EFFECT_LIVING_KEYS
         val keyEffectActive = horrorKeyEffectActive || aresKeyEffectActive || signalLossKeyEffectActive || encryptedKeyEffectActive || rgbKeyEffectActive || livingKeyEffectActive
-        val horrorTimeMs = System.currentTimeMillis()
+        val horrorTimeMs = if (livingKeyEffectActive) android.os.SystemClock.uptimeMillis() else System.currentTimeMillis()
         if (keyEffectActive) {
             val duration = when {
                 aresKeyEffectActive -> ARES_RIPPLE_DURATION_MS
@@ -2762,7 +2762,20 @@ class KeyboardView @JvmOverloads constructor(
                 signalLossKeyEffectActive -> signalLossTextEffect.intensity
                 else -> 0f
             }
-            val livingRipple = if (livingKeyEffectActive) livingRippleIntensity(key, horrorTimeMs) else 0f
+            if (livingKeyEffectActive) {
+                val cx = rect.centerX()
+                val cy = rect.centerY()
+                livingMotion.begin(horrorTimeMs, cx / density, cy / density)
+                for (i in horrorRipples.indices) {
+                    val tap = horrorRipples[i]
+                    livingMotion.touch((cx-tap.x)/density, (cy-tap.y)/density, horrorTimeMs-tap.startMs)
+                }
+                // Move the entire painted key, including hints, without editing keyBounds.
+                canvas.save()
+                canvas.translate(livingMotion.x.coerceIn(-1f,1f)*density, livingMotion.y.coerceIn(-1.7f,1.7f)*density)
+                val compression = livingMotion.light * .036f
+                if (compression > 0f) canvas.scale(1f-compression*.45f, 1f-compression, cx, cy)
+            }
             val keyCapsStyleActive = false
             val paint = if (keyCapsStyleActive) {
                 Paint(basePaint).apply {
@@ -2812,7 +2825,11 @@ class KeyboardView @JvmOverloads constructor(
                     drawKeyCapsKey(canvas, visualRect, paint.color, key == pressedKey, density)
                 } else {
                     if (drawKeycapFill) canvas.drawRoundRect(visualRect, keyCornerRadius, keyCornerRadius, paint)
-                    if (keyStyle.borderColor == null) {
+                    if (livingKeyEffectActive && !drawKeycapFill && key == ' ') {
+                        livingSpacePaint.color = readableTextColorFor(keyBackdropColor)
+                        livingSpacePaint.alpha = 23
+                        canvas.drawRoundRect(visualRect, keyCornerRadius, keyCornerRadius, livingSpacePaint)
+                    } else if (!livingKeyEffectActive && keyStyle.borderColor == null) {
                         // Space has no visible label by default, so when its fill is
                         // transparent it would vanish. Force the subtle auto-contrast
                         // outline by treating it as bg-colored so it stays locatable.
@@ -2820,7 +2837,7 @@ class KeyboardView @JvmOverloads constructor(
                         drawDefaultKeyBorderIfNeeded(canvas, visualRect, outlineFill, keyBackdropColor, density)
                     }
                 }
-                drawThemeBorderIfNeeded(canvas, visualRect, keyStyle, density)
+                if (!livingKeyEffectActive) drawThemeBorderIfNeeded(canvas, visualRect, keyStyle, density)
                 if (isThemeSelected || isActionPreviewSelected) {
                     val inset = 1.5f * density
                     val selectionRect = RectF(visualRect.left + inset, visualRect.top + inset, visualRect.right - inset, visualRect.bottom - inset)
@@ -2829,15 +2846,15 @@ class KeyboardView @JvmOverloads constructor(
                 }
             } else {
                 // No keycap background, but a themed border can still outline the key.
-                drawThemeBorderIfNeeded(canvas, visualRect, keyStyle, density)
+                if (!livingKeyEffectActive) drawThemeBorderIfNeeded(canvas, visualRect, keyStyle, density)
             }
             
             // Effects are visual overlays that must render regardless of theme mode
             if (aresKeyEffectActive && horrorIntensity > 0f) {
                 drawHorrorKeyGlow(canvas, visualRect, horrorIntensity, density, EffectColorResolver.aresBright(effectColors))
             }
-            if (livingKeyEffectActive && livingRipple > 0f) {
-                drawLivingRipple(canvas, visualRect, livingRipple, density, EffectColorResolver.living(effectColors, isDarkColor(currentKeyboardBackgroundColor)))
+            if (livingKeyEffectActive && livingMotion.light > 0f) {
+                drawLivingWash(canvas, visualRect, livingMotion.light, EffectColorResolver.living(effectColors, isDarkColor(currentKeyboardBackgroundColor)))
             }
 
             val baseLabel = when (key) {
@@ -2948,8 +2965,7 @@ class KeyboardView @JvmOverloads constructor(
                     }
                 }
                 val labelRect = if (isBottomActionKey(key) || isNumberRowKey) visualRect else rect
-                val livingFloat = if (livingKeyEffectActive && key.isLetterOrDigit()) livingTextFloat(key, horrorTimeMs, density) else 0f to 0f
-                val textX = labelRect.centerX() + livingFloat.first
+                val textX = labelRect.centerX()
                 val numberHint = if (showNumberRowSymbolHints && isNumberRowKey) NUMBER_ROW_SHIFT_SYMBOLS[key] else null
                 val letterSymbolHint = if (holdLettersForSymbolsEnabled && !symbolMode && key.isLetter()) customHoldSymbols[key.lowercaseChar()]?.firstOrNull() ?: LETTER_HOLD_SYMBOLS[key.lowercaseChar()] else null
                 // Match the existing corner-hint language: the period keeps its normal label,
@@ -2958,7 +2974,7 @@ class KeyboardView @JvmOverloads constructor(
                 // bitmap glyph, which ignores the keyboard theme. Draw the globe as a small
                 // monochrome vector-like mark below so it inherits the hint color and glow.
                 val periodWebHint = key == '.' && webPanelPeriodHoldEnabled && !symbolMode && !themeEditorMode
-                val textY = labelRect.centerY() + textOffset + livingFloat.second
+                val textY = labelRect.centerY() + textOffset
                 val suppressSpaceLabelForWave = key == ' ' && (speechListening || speechWaveformDemo)
                 if (suppressSpaceLabelForWave) {
                     // Spacebar shows the live speech waveform instead of its label/hints.
@@ -3102,6 +3118,7 @@ class KeyboardView @JvmOverloads constructor(
                 textPaint.typeface = originalTypeface
                 textPaint.letterSpacing = originalLetterSpacing
             }
+            if (livingKeyEffectActive) canvas.restore()
         }
 
         if (!skipGestureTrail && swipeIntent?.active == true) drawGestureTrail(canvas)
@@ -3119,6 +3136,7 @@ class KeyboardView @JvmOverloads constructor(
             // or the scrolling row is enabled — and ripples fire on every keypress.
             val frameDelayMs = when {
                 keyEffectActive && horrorRipples.isNotEmpty() -> effectFrameDelayMs
+                livingKeyEffectActive -> effectFrameDelayMs
                 rgbKeyEffectActive -> maxOf(RGB_FRAME_MS, effectFrameDelayMs)
                 encryptedKeyEffectActive -> maxOf(ENCRYPTED_FRAME_MS, effectFrameDelayMs)
                 else -> maxOf(IDLE_ANIMATION_FRAME_MS, effectFrameDelayMs)
@@ -3619,7 +3637,7 @@ class KeyboardView @JvmOverloads constructor(
                     if ((keyboardTheme.keyEffect == KeyboardTheme.EFFECT_BLOOD_KEYS || keyboardTheme.keyEffect == KeyboardTheme.EFFECT_ARES_KEYS || keyboardTheme.keyEffect == KeyboardTheme.EFFECT_SIGNAL_LOSS_KEYS || keyboardTheme.keyEffect == KeyboardTheme.EFFECT_LIVING_KEYS) && !themeEditorMode && !wasLongPress) {
                         val rippleX = rect?.centerX() ?: tapX
                         val rippleY = rect?.centerY() ?: tapY
-                        val now = System.currentTimeMillis()
+                        val now = if (keyboardTheme.keyEffect == KeyboardTheme.EFFECT_LIVING_KEYS) android.os.SystemClock.uptimeMillis() else System.currentTimeMillis()
                         horrorRipples.add(HorrorRipple(key, rippleX, rippleY, now, horrorSeedFor(key, now)))
                         while (horrorRipples.size > 6) horrorRipples.removeAt(0)
                     }
@@ -4112,7 +4130,7 @@ class KeyboardView @JvmOverloads constructor(
             val rippleRect = keyBounds[resolved] ?: rect
             val rippleX = rippleRect?.centerX() ?: tapX
             val rippleY = rippleRect?.centerY() ?: tapY
-            val now = System.currentTimeMillis()
+            val now = if (keyboardTheme.keyEffect == KeyboardTheme.EFFECT_LIVING_KEYS) android.os.SystemClock.uptimeMillis() else System.currentTimeMillis()
             horrorRipples.add(HorrorRipple(resolved, rippleX, rippleY, now, horrorSeedFor(resolved, now)))
             while (horrorRipples.size > 6) horrorRipples.removeAt(0)
         }
@@ -7745,39 +7763,26 @@ class KeyboardView @JvmOverloads constructor(
 
 
 
-    private fun livingTextFloat(key: Char, timeMs: Long, density: Float): Pair<Float, Float> {
-        val phase = (timeMs % 2200L).toFloat() / 2200f * (Math.PI.toFloat() * 2f)
-        val seed = (key.lowercaseChar().code % 17).toFloat() * 0.37f
-        val x = kotlin.math.sin(phase + seed) * 1.6f * density
-        val y = kotlin.math.cos(phase * 0.82f + seed * 1.7f) * 1.9f * density
-        return x to y
-    }
+    private val livingMotion = LivingMotion()
+    private val livingSpacePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val livingWash = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var livingWashColor = 0
 
-    private fun livingRippleIntensity(key: Char, timeMs: Long): Float {
-        if (horrorRipples.isEmpty()) return 0f
-        var strongest = 0f
-        horrorRipples.forEach { ripple ->
-            if (ripple.key != key) return@forEach
-            val age = (timeMs - ripple.startMs).coerceAtLeast(0L)
-            if (age > LIVING_RIPPLE_DURATION_MS) return@forEach
-            val progress = age.toFloat() / LIVING_RIPPLE_DURATION_MS.toFloat()
-            strongest = maxOf(strongest, (1f - progress).coerceIn(0f, 1f))
+    private fun drawLivingWash(canvas: Canvas, rect: RectF, light: Float, color: Int) {
+        if (rect.isEmpty) return
+        if (livingWash.shader == null || livingWashColor != color) {
+            livingWashColor = color
+            val rgb = color and 0x00FFFFFF
+            livingWash.shader = android.graphics.RadialGradient(0f, 0f, 1f,
+                intArrayOf(rgb or (108 shl 24), rgb or (50 shl 24), rgb),
+                floatArrayOf(0f, .48f, 1f), android.graphics.Shader.TileMode.CLAMP)
         }
-        return strongest
-    }
-
-    private fun drawLivingRipple(canvas: Canvas, rect: RectF, intensity: Float, density: Float, rippleColor: Int) {
-        val safe = intensity.coerceIn(0f, 1f)
-        val inset = (1f + (1f - safe) * rect.height() * 0.20f).coerceAtLeast(1f * density)
-        val rippleRect = RectF(rect.left + inset, rect.top + inset, rect.right - inset, rect.bottom - inset)
-        val alpha = (35 + safe * 115).toInt().coerceIn(0, 150)
-        val ripplePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = (alpha shl 24) or (rippleColor and 0x00FFFFFF)
-            style = Paint.Style.STROKE
-            strokeWidth = (1.1f + safe * 2.0f) * density
-        }
-        val radius = (rippleRect.height() * 0.46f).coerceAtLeast(cornerRadius)
-        canvas.drawRoundRect(rippleRect, radius, radius, ripplePaint)
+        livingWash.alpha = (255f * light).toInt()
+        canvas.save()
+        canvas.translate(rect.centerX(), rect.centerY())
+        canvas.scale(rect.width() * .54f, rect.height() * .54f)
+        canvas.drawCircle(0f, 0f, 1f, livingWash)
+        canvas.restore()
     }
 
     private fun rgbTextColor(key: Char, timeMs: Long): Int {

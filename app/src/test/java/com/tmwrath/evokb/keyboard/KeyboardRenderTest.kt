@@ -50,6 +50,34 @@ class KeyboardRenderTest {
         assertArrayEquals(expected, draw(view, dpi * 2).cropPixels(key))
     }
 
+    @Test fun livingKeysIgnoreStrokesButPreserveBoundsAndRestoreTheme() {
+        val view = board()
+        val before = view.getKeyBoundsSnapshot()
+        val key = before.getValue('g')
+        val dpi = view.resources.displayMetrics.densityDpi
+        val stock = view.keyboardTheme
+        val lined = stock.copy(enabled = true, globalKeyStyle = stock.globalKeyStyle.copy(
+            borderColor = Color.MAGENTA, borderWidthDp = 3f))
+        view.keyboardTheme = lined
+        val baseline = draw(view, dpi).cropPixels(key)
+        assertTrue(baseline.any { it == Color.MAGENTA })
+        view.keyboardTheme = lined.copy(keyEffect = KeyboardTheme.EFFECT_LIVING_KEYS)
+        val idle = draw(view, dpi).cropPixels(key)
+        assertTrue(idle.none { it == Color.MAGENTA })
+        val now = SystemClock.uptimeMillis()
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val event = MotionEvent.obtain(now, now, action, key.centerX(), key.centerY(), 0)
+            try { view.onTouchEvent(event) } finally { event.recycle() }
+        }
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(150))
+        val touched = draw(view, dpi).cropPixels(key)
+        assertTrue(touched.none { it == Color.MAGENTA })
+        assertTrue(!idle.contentEquals(touched))
+        assertTrue(before == view.getKeyBoundsSnapshot())
+        view.keyboardTheme = lined
+        assertArrayEquals(baseline, draw(view, dpi).cropPixels(key))
+    }
+
     @Test fun stockGridIsOneToOneAcrossCanvasDensities() = assertDensityIndependent(false)
 
     @Test fun marqueeGridIsOneToOneAcrossCanvasDensities() = assertDensityIndependent(true)

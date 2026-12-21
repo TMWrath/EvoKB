@@ -183,7 +183,7 @@
     <string name="theme_rgb_key_effect_label">RGB Lyfe</string>
     <string name="theme_rgb_key_effect_desc">The lights make it run better.</string>
     <string name="theme_living_key_effect_label">Living Keys</string>
-    <string name="theme_living_key_effect_desc">Round buttons, gently floating letters, and soft ripples when touched.</string>
+    <string name="theme_living_key_effect_desc">Borderless keys drift together and respond to touch with a soft wave of color.</string>
     <string name="theme_editor_no_selection">Tap a key above to edit it.</string>
     <string name="theme_editor_selected">Editing: %1$s</string>
     <string name="theme_token_value">Token: %1$s</string>
