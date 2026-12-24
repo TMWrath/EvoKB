@@ -55,15 +55,15 @@ Each circle reveals a piece of the calculator underneath. The circles grow until
 
 ### Swipe trail effects
 
-**Development preview** · Compare the same swipe across **B → L → A → C → K**. The regular line keeps the whole path visible until you lift your finger. Fire, Glitch and Penumbra fade behind you as you move.
+**Recorded on a Pixel with EvoKB 1.0.123-beta.4.** Each clip traces the same sideways figure eight twice at normal speed. The regular line keeps the full path visible until you lift your finger. Fire, Glitch and Penumbra fade behind you as you move.
 
 Open **Theme → Swipe Trail** and turn on **Gesture trail**. For a regular line, leave all three effects off and adjust **Trail color**, **Trail size** and **Trail opacity**. To hide the trail without changing how you type, turn off **Gesture trail**.
 
-[Compare all four trails side by side (MP4)](media/swipe-trails/compare.mp4) · Each video plays at normal speed, then at quarter speed.
+[Compare all four trails side by side (MP4)](media/swipe-trails/compare.mp4) · Trail size: 5 dp · Opacity: 67%
 
 | [Regular line (MP4)](media/swipe-trails/line.mp4) | [Fire (MP4)](media/swipe-trails/fire.mp4) |
 | :---: | :---: |
-| ![A blue line connects the letters of BLACK](media/swipe-trails/line.gif) | ![Orange flames rise from the swipe path](media/swipe-trails/fire.gif) |
+| ![A blue line traces a sideways figure eight](media/swipe-trails/line.gif) | ![Orange flames rise from the swipe path](media/swipe-trails/fire.gif) |
 | **[Glitch (MP4)](media/swipe-trails/glitch.mp4)** | **[Penumbra (MP4)](media/swipe-trails/penumbra.mp4)** |
 | ![Colored fragments flicker behind the swipe](media/swipe-trails/glitch.gif) | ![A dark stroke with a pale halo follows the swipe](media/swipe-trails/penumbra.gif) |
 
