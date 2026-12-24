@@ -1,0 +1,12 @@
+Offline dictation in EvoKB
+
+Whistle speech model and Needle WebAssembly runtime — Cactus Compute
+Independent wrapper — cactus-needle 0.3.0
+License for all three: Apache License, Version 2.0
+
+EvoKB packages whistle.cact and needle.wasm unchanged. EvoKB bundles the browser code with its own local Android WebView bridge in page.js, inference.js and worker.js. The wrapper’s original notice below describes its npm distribution; EvoKB includes the model separately in the app.
+
+https://huggingface.co/Cactus-Compute/whistle/tree/b358ddadd89b7a713b5aa131f23032d3cca1b251
+https://www.npmjs.com/package/cactus-needle/v/0.3.0
+
+Original upstream NOTICE

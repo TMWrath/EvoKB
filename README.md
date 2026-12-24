@@ -142,6 +142,12 @@ These three recordings from EvoKB’s **Test** screen pair key effects with diff
 | :---: | :---: |
 | ![Cyan letters and pink outlines glitch while typing “signal lost”](media/theme-showcase/signal-loss.gif) | ![Rainbow letters cycle across black keys while typing “ready player one”](media/theme-showcase/gamer-rgb.gif) |
 
+## Credits and licenses
+
+Open **About → Credits & licenses** to read the notices offline. EvoKB bundles [Whistle and Needle by Cactus Compute](app/src/main/assets/voice/ATTRIBUTION.txt) with the independent [cactus-needle 0.3.0 wrapper](app/src/main/assets/voice/NOTICE) under the [Apache License 2.0](app/src/main/assets/voice/licenses/model-Apache-2.0.txt).
+
+[SCOWL word lists](app/src/main/assets/licenses/SCOWL.txt) · [Unicode data](app/src/main/assets/licenses/Unicode.txt) · [Noto Sans Symbols 2](app/src/main/assets/fonts/OFL-NotoSansSymbols2.txt)
+
 ## Build from source
 
 EvoKB 1.0.99 includes the Android keyboard in `app/` and the local proofreading library in `proofread-core/`. The offline voice model and its license are bundled under `app/src/main/assets/voice/`.

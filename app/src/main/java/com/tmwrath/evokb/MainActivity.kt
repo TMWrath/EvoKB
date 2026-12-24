@@ -47,6 +47,31 @@ import java.io.File
 class MainActivity : AppCompatActivity() {
 
     internal val toolsPage by lazy { ToolsPage(this, { notesSettingsController.refresh() }, { clipboardSettingsController.refresh() }, { dictionarySettingsController.refresh() }, { clipboardSettingsController.showingStars() }) }
+    private fun bindAbout() {
+        val version = packageManager.getPackageInfo(packageName, 0).versionName
+        findViewById<TextView>(R.id.about_version).text = getString(R.string.about_version, version)
+        fun asset(path: String) = assets.open(path).bufferedReader().use { it.readText() }
+        fun disclosure(buttonId: Int, bodyId: Int, load: () -> CharSequence) {
+            val button = findViewById<Button>(buttonId)
+            val body = findViewById<TextView>(bodyId)
+            val title = button.text
+            button.setOnClickListener {
+                val opening = body.visibility != View.VISIBLE
+                if (opening && body.text.isEmpty()) body.text = load()
+                body.visibility = if (opening) View.VISIBLE else View.GONE
+                button.text = if (opening) getString(R.string.about_hide, title) else title
+            }
+        }
+        disclosure(R.id.about_notice, R.id.about_notice_body) {
+            asset("voice/ATTRIBUTION.txt") + "\n\n" + asset("voice/NOTICE")
+        }
+        disclosure(R.id.about_apache, R.id.about_apache_body) { asset("voice/licenses/model-Apache-2.0.txt") }
+        disclosure(R.id.about_credits, R.id.about_credits_body) { getText(R.string.about_credits_text) }
+        disclosure(R.id.about_font, R.id.about_font_body) { asset("fonts/OFL-NotoSansSymbols2.txt") }
+        disclosure(R.id.about_unicode, R.id.about_unicode_body) { asset("licenses/Unicode.txt") }
+        disclosure(R.id.about_scowl, R.id.about_scowl_body) { asset("licenses/SCOWL.txt") }
+    }
+
     private enum class SettingsTab { Setup, Presets, Test, Input, Layout, Theme, Feedback, Config, Dictionary, Notes, Clipboard, About, Dev }
 
     companion object {
@@ -213,6 +238,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, SetupWizardActivity::class.java))
         }
 
+        bindAbout()
         findViewById<Button>(R.id.btn_open_feature_guide).setOnClickListener {
             startActivity(Intent(this, FeatureGuideActivity::class.java))
         }

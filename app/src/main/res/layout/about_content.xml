@@ -1,0 +1,225 @@
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="14dp"
+        android:orientation="vertical"
+        android:background="@drawable/dk_card_inner"
+        android:padding="14dp">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/dk_text_primary"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:text="@string/about_section_label" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/dk_text_primary"
+            android:textSize="14sp"
+            android:lineSpacingMultiplier="1.2"
+            android:text="@string/about_intro" />
+        <TextView
+            android:id="@+id/about_version"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/dk_text_primary"
+            android:textSize="14sp"
+            android:lineSpacingMultiplier="1.2"
+             />
+        <Button
+            android:id="@+id/check_updates"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/dk_button_primary"
+            android:minHeight="48dp"
+            android:padding="10dp"
+            android:text="@string/about_update"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+        <Button
+            android:id="@+id/btn_open_feature_guide"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/dk_button_secondary"
+            android:minHeight="48dp"
+            android:padding="10dp"
+            android:text="@string/about_feature_guide_button"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="14dp"
+        android:orientation="vertical"
+        android:background="@drawable/dk_card_inner"
+        android:padding="14dp">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/dk_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:text="@string/about_local" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/dk_text_primary"
+            android:textSize="14sp"
+            android:lineSpacingMultiplier="1.2"
+            android:text="@string/about_privacy" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/dk_text_primary"
+            android:textSize="14sp"
+            android:lineSpacingMultiplier="1.2"
+            android:text="@string/about_voice" />
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="14dp"
+        android:orientation="vertical"
+        android:background="@drawable/dk_card_inner"
+        android:padding="14dp">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/dk_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:text="@string/about_credits_label" />
+        <Button
+            android:id="@+id/about_notice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/dk_button_secondary"
+            android:minHeight="48dp"
+            android:padding="10dp"
+            android:text="@string/about_notice"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+        <TextView
+            android:id="@+id/about_notice_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/dk_text_primary"
+            android:textSize="14sp"
+            android:lineSpacingMultiplier="1.2"
+            android:visibility="gone" android:textIsSelectable="true" />
+        <Button
+            android:id="@+id/about_apache"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/dk_button_secondary"
+            android:minHeight="48dp"
+            android:padding="10dp"
+            android:text="@string/about_apache"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+        <TextView
+            android:id="@+id/about_apache_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/dk_text_primary"
+            android:textSize="14sp"
+            android:lineSpacingMultiplier="1.2"
+            android:visibility="gone" android:textIsSelectable="true" />
+        <Button
+            android:id="@+id/about_credits"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/dk_button_secondary"
+            android:minHeight="48dp"
+            android:padding="10dp"
+            android:text="@string/about_credits"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+        <TextView
+            android:id="@+id/about_credits_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/dk_text_primary"
+            android:textSize="14sp"
+            android:lineSpacingMultiplier="1.2"
+            android:visibility="gone" android:textIsSelectable="true" />
+        <Button
+            android:id="@+id/about_font"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/dk_button_secondary"
+            android:minHeight="48dp"
+            android:padding="10dp"
+            android:text="@string/about_font"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+        <TextView
+            android:id="@+id/about_font_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/dk_text_primary"
+            android:textSize="14sp"
+            android:lineSpacingMultiplier="1.2"
+            android:visibility="gone" android:textIsSelectable="true" />
+        <Button
+            android:id="@+id/about_unicode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/dk_button_secondary"
+            android:minHeight="48dp"
+            android:padding="10dp"
+            android:text="@string/about_unicode"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+        <TextView
+            android:id="@+id/about_unicode_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/dk_text_primary"
+            android:textSize="14sp"
+            android:lineSpacingMultiplier="1.2"
+            android:visibility="gone" android:textIsSelectable="true" />
+        <Button
+            android:id="@+id/about_scowl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/dk_button_secondary"
+            android:minHeight="48dp"
+            android:padding="10dp"
+            android:text="@string/about_scowl"
+            android:textAllCaps="false"
+            android:textColor="@color/dk_text_primary" />
+        <TextView
+            android:id="@+id/about_scowl_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/dk_text_primary"
+            android:textSize="14sp"
+            android:lineSpacingMultiplier="1.2"
+            android:visibility="gone" android:textIsSelectable="true" />
+    </LinearLayout>
+</merge>

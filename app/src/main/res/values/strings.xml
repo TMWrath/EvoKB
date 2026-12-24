@@ -403,22 +403,19 @@
     <string name="tab_about">About</string>
     <string name="about_section_label">About EvoKB</string>
     <string name="about_feature_guide_button">Open Feature Guide</string>
-    <string name="about_intro">EvoKB is a customizable Android keyboard built to feel personal, adaptive, and comfortable from the first install.</string>
-    <string name="about_features_text">• Learns where your thumbs naturally tap
-• Helps rescue near-miss taps without changing how the keys look
-• Custom themes, colors, key styles, and effects
-• Add your own keyboard background image with blur and overlay
-• Adjustable keyboard size, key height, text size, and row spacing
-• Optional number row, arrow row, emoji bar, action bar, terminal bar, and suggestion bar
-• Swipe to Text gesture typing with training support
-• Voice typing with a live waveform shown right in the spacebar
-• Your own dictionary of quick-access words and phrases
-• Choose how many suggestions appear in the bar
-• Side swipes for symbol pages
-• Custom spacebar text and scrolling banner text
-• Cursor Lens for easier cursor movement
-• Import and export keyboard setups
-• Designed for local, on-device customization</string>
+    <string name="about_intro">A keyboard by T.M. Wrath</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_local">On-device dictation</string>
+    <string name="about_privacy">EvoKB transcribes speech on your device. The speech model is included with the keyboard, so dictation works offline. EvoKB has no Internet permission.</string>
+    <string name="about_voice"><b>Whistle</b> converts speech to text. <b>Needle</b> runs the model. Both come from Cactus Compute. EvoKB uses the independent <b>cactus-needle 0.3.0</b> wrapper. All three use the Apache License 2.0.</string>
+    <string name="about_notice">Dictation notices</string>
+    <string name="about_apache">Apache License 2.0</string>
+    <string name="about_font">Noto Sans Symbols 2 · SIL OFL 1.1</string>
+    <string name="about_unicode">Unicode License v3</string>
+    <string name="about_scowl">SCOWL dictionary notices</string>
+    <string name="about_credits">Contributors, libraries and data</string>
+    <string name="about_hide">Hide %1$s</string>
+    <string name="about_update">Check for updates</string>
 
     <!-- Support EvoKB / Supporter Key (see TASKS/evokb-supporter-key-companion-app.md) -->
     <string name="support_section_label">Support EvoKB</string>
@@ -432,13 +429,12 @@
 \n\n<b>HUMAN ACKNOWLEDGEMENTS</b>
 \n•  Mike — inspiration for the Side Dock feature.
 \n\n<b>PLATFORM &amp; BUILD</b>
-\n•  Android platform APIs (Google) — keyboard, input-method, and on-device speech framework.
+\n•  Android platform APIs (Google) — keyboard, input methods, and audio capture.
 \n•  AndroidX Core and AppCompat (Apache License 2.0) — compatibility helpers and settings UI.
 \n•  Material Components for Android (Apache License 2.0) — base app and settings theme.
 \n•  Kotlin, Gradle, and the Android Gradle Plugin (Apache License 2.0) — language and build tooling.
 \n•  JUnit (Eclipse Public License 1.0) — local unit tests.
-\n\n<b>SPEECH &amp; EMOJI</b>
-\n•  Speech to Text uses Android SpeechRecognizer / RecognizerIntent; recognition is performed by the speech service installed on your device.
+\n\n<b>EMOJI</b>
 \n•  Emoji are rendered with your device’s system emoji font. EvoKB provides only the picker and panel UI.
 \n\n<b>FONTS</b>
 \n•  Noto Sans Symbols 2 (Google) — bundled symbol-glyph subsets shown when system or user-selected fonts lack reliable symbols. Licensed under the SIL Open Font License 1.1 (full text in assets/fonts/OFL-NotoSansSymbols2.txt).
@@ -447,7 +443,7 @@
 \n•  English word lists for suggestions and validation are derived from SCOWL (Spell Checker Oriented Word Lists) by Kevin Atkinson, via the Debian wamerican / wbritish dictionaries, under their permissive license.
 \n•  Emoji code points and skin-tone sequences are sourced from the Unicode Character Database, © Unicode, Inc., used under the Unicode License.
 \n•  EvoKB’s word assets are generated from these sources by tools/gen_common_words.py; the original corpora are not redistributed in full.
-\n\nAll other application code, layouts, themes, and tools in EvoKB are original work. If a future build adds copied code, models, dictionaries, fonts, or datasets from another project, list that project and its license here before release.</string>
+</string>
 
     <string name="mirror_input_field_label">Mirror Input Field</string>
     <string name="mirror_input_field_desc">Show a themed preview field above the keyboard with the current typed text. Off by default.</string>

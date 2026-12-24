@@ -4,6 +4,12 @@
   "runtime": "cactus-needle@0.3.0",
   "files": [
     {
+      "path": "NOTICE",
+      "source": "node_modules/cactus-needle/NOTICE",
+      "bytes": 1031,
+      "sha256": "b4b0190bd5fbac57923dca803eb3c4a5a2d80924c01cf5009aa3c26d875d0d16"
+    },
+    {
       "path": "licenses/model-Apache-2.0.txt",
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
       "bytes": 11358,
