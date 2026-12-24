@@ -138,7 +138,7 @@ These three recordings from EvoKB’s **Test** screen pair key effects with diff
   <img src="media/theme-showcase/tonights-the-night.gif" alt="Blood-red letters on white keys while typing “tonight’s the night”" width="400">
 </p>
 
-| **[Cyberpunk Neon · Signal Loss](media/theme-showcase/signal-loss.mp4)** | **[Gamer RGB · RGB Lyfe](media/theme-showcase/gamer-rgb.mp4)** |
+| **[Signal Loss](media/theme-showcase/signal-loss.mp4)** | **[RGB Lyfe](media/theme-showcase/gamer-rgb.mp4)** |
 | :---: | :---: |
 | ![Cyan letters and pink outlines glitch while typing “signal lost”](media/theme-showcase/signal-loss.gif) | ![Rainbow letters cycle across black keys while typing “ready player one”](media/theme-showcase/gamer-rgb.gif) |
 
