@@ -19,6 +19,22 @@ The keyboard preview is hidden in these Android captures. Tap **Show keyboard pr
 | **Keyboard backdrop** | Use a solid color or an image. Adjust the image’s scale, position, blur and color overlay. |
 | **Rows and effects** | Style the number and arrow rows, distinguish the suggestion bar, or add an animated effect such as RGB Keys or Signal Loss. |
 
+### Key effects
+
+Open **Theme → Main Keyboard → Effects** and choose **Breathing**. The letters and key borders glow in sync while the key faces keep their original color. Pick **Breathing color** under **Effect Colors**, then move **Breathing speed** from 1 (slowest) to 10 (fastest).
+
+Recorded on a Pixel running EvoKB 1.0.123-beta.6. Each clip shows the same taps spelling `t.m. wrath`. Breathing is shown at 5/10. Select a name for the full-resolution MP4.
+
+| **[Breathing](media/key-effects/breathing.mp4)** | **[RGB Lyfe](media/key-effects/rgb.mp4)** |
+| :---: | :---: |
+| ![Breathing while typing t.m. wrath](media/key-effects/breathing.gif) | ![RGB Lyfe while typing t.m. wrath](media/key-effects/rgb.gif) |
+| **[Ares](media/key-effects/ares.mp4)** | **[Blood](media/key-effects/horror.mp4)** |
+| ![Ares while typing t.m. wrath](media/key-effects/ares.gif) | ![Blood while typing t.m. wrath](media/key-effects/horror.gif) |
+| **[Signal Loss](media/key-effects/signal_loss.mp4)** | **[Encrypted](media/key-effects/encrypted.mp4)** |
+| ![Signal Loss while typing t.m. wrath](media/key-effects/signal_loss.gif) | ![Encrypted while typing t.m. wrath](media/key-effects/encrypted.gif) |
+| **[Living Keys](media/key-effects/living.mp4)** | **[Penumbra Keys](media/key-effects/penumbra.mp4)** |
+| ![Living Keys while typing t.m. wrath](media/key-effects/living.gif) | ![Penumbra Keys while typing t.m. wrath](media/key-effects/penumbra.gif) |
+
 ### Panel animations
 
 **Development preview** · Watch the keyboard switch to Calculator. The loops are slowed down so you can compare the motion. Each MP4 plays at normal speed first, then at quarter speed.
