@@ -38,37 +38,24 @@ Choose an effect under **Theme → Main Keyboard → Effects**. Each clip shows 
 
 ### Panel animations
 
-**Development preview** · Watch the keyboard switch to Calculator. The loops are slowed down so you can compare the motion. Each MP4 plays at normal speed first, then at quarter speed.
+Choose a default under **Theme → Panels → Global → Panel animation**. To give Calculator its own transition, select **Calculator** instead of **Global**. Choose **Use global** to follow the default again or **Off** for an instant switch.
 
-In **Theme → Globals → Panel animation**, choose a default for every panel. Want Calculator to slide in but Notes to open with Dots? Pick an animation in each panel’s theme settings. Choose **Use global** to follow the default again, or **Off** for an instant switch.
+Each clip shows Calculator opening and closing at normal speed on a Pixel running EvoKB 1.0.123-beta.6. Select an animation name for the full-resolution MP4.
 
-#### Dots
+<p align="center">
+  <strong><a href="media/panel-animations/dots.mp4">Dots</a></strong><br>
+  <img src="media/panel-animations/dots.gif" alt="Dots expand to reveal Calculator, then shrink to bring back the keyboard" width="400">
+</p>
 
-Each circle reveals a piece of the calculator underneath. The circles grow until the last gaps between them disappear. [Watch Dots (MP4)](media/panel-animations/dots.mp4)
-
-![Dots expanding across the keys to reveal Calculator](media/panel-animations/dots.gif)
-
-#### Glitch and Penumbra
-
-| [Glitch (MP4)](media/panel-animations/glitch.mp4) | [Penumbra (MP4)](media/panel-animations/penumbra.mp4) |
+| **[Glitch](media/panel-animations/glitch.mp4)** | **[Penumbra](media/panel-animations/penumbra.mp4)** |
 | :---: | :---: |
-| ![Strips of key labels break apart and shift sideways](media/panel-animations/glitch.gif) | ![A glowing ring expands from the center of the keyboard](media/panel-animations/penumbra.gif) |
-
-#### Slides
-
-| [Slide from left (MP4)](media/panel-animations/left.mp4) | [Slide from right (MP4)](media/panel-animations/right.mp4) |
-| :---: | :---: |
-| ![Calculator slides in from the left](media/panel-animations/left.gif) | ![Calculator slides in from the right](media/panel-animations/right.gif) |
-
-| [Slide from top (MP4)](media/panel-animations/top.mp4) | [Slide from bottom (MP4)](media/panel-animations/bottom.mp4) |
-| :---: | :---: |
-| ![Calculator slides down from the top](media/panel-animations/top.gif) | ![Calculator slides up from the bottom](media/panel-animations/bottom.gif) |
-
-#### Fades
-
-| [Fade in (MP4)](media/panel-animations/fade-in.mp4) | [Fade out (MP4)](media/panel-animations/fade-out.mp4) |
-| :---: | :---: |
-| ![Calculator fades in as the keys dim](media/panel-animations/fade-in.gif) | ![The keys fade away over Calculator](media/panel-animations/fade-out.gif) |
+| ![Glitch: Calculator opens and closes](media/panel-animations/glitch.gif) | ![Penumbra: Calculator opens and closes](media/panel-animations/penumbra.gif) |
+| **[Slide from left](media/panel-animations/left.mp4)** | **[Slide from right](media/panel-animations/right.mp4)** |
+| ![Slide from left: Calculator opens and closes](media/panel-animations/left.gif) | ![Slide from right: Calculator opens and closes](media/panel-animations/right.gif) |
+| **[Slide from top](media/panel-animations/top.mp4)** | **[Slide from bottom](media/panel-animations/bottom.mp4)** |
+| ![Slide from top: Calculator opens and closes](media/panel-animations/top.gif) | ![Slide from bottom: Calculator opens and closes](media/panel-animations/bottom.gif) |
+| **[Fade in](media/panel-animations/fade-in.mp4)** | **[Fade out](media/panel-animations/fade-out.mp4)** |
+| ![Fade in: Calculator opens and closes](media/panel-animations/fade-in.gif) | ![Fade out: Calculator opens and closes](media/panel-animations/fade-out.gif) |
 
 ### Swipe trail effects
 
