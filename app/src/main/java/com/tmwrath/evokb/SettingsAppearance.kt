@@ -169,9 +169,10 @@ internal class SettingsAppearance(private val root: ViewGroup) {
     }
     fun refresh() {
         val theme = KeyboardThemeStore.load(root.context)
-        val base = theme.keyboardBackgroundColor ?: Color.WHITE
+        val video = theme.keyboardVideo != null && !theme.adaptiveColorsEnabled
+        val base = if (video) Color.BLACK else theme.keyboardBackgroundColor ?: Color.WHITE
         val w = root.width; val h = root.height
-        val photo = !theme.adaptiveColorsEnabled && !theme.keyboardBackgroundImageUri.isNullOrBlank() && w>0 && h>0
+        val photo = !video && !theme.adaptiveColorsEnabled && !theme.keyboardBackgroundImageUri.isNullOrBlank() && w>0 && h>0
         val key = if (!photo) listOf(base) else listOf(base,w,h,theme.keyboardBackgroundImageUri,theme.keyboardBackgroundImageBlur,
             theme.keyboardBackgroundImageScale,theme.keyboardBackgroundImageOffsetX,theme.keyboardBackgroundImageOffsetY,
             theme.keyboardBackgroundOverlayColor,theme.keyboardBackgroundOverlayOpacity)

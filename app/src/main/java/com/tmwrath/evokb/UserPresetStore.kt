@@ -5,110 +5,72 @@ import com.tmwrath.evokb.theme.KeyboardThemeStore
 import org.json.JSONArray
 import org.json.JSONObject
 
-/**
- * User-created presets: a named snapshot of the current keyboard layout settings
- * plus the current theme, so the user can save setups and swap between them.
- * Stored in its own SharedPreferences file.
- */
+/** Separate libraries. Until first edit, project the original setups into both
+ * lists without rewriting the legacy data. Same names in opposite lists are independent. */
 object UserPresetStore {
-    private const val PREFS = "evokb_user_presets"
-    private const val KEY = "presets"
-    private const val MAX = 50
-    private const val MAX_NAME = 40
-
-    data class UserPreset(val name: String, val layout: JSONObject, val theme: JSONObject)
-
-    fun list(context: Context): List<UserPreset> {
-        val raw = prefs(context).getString(KEY, null) ?: return emptyList()
-        return runCatching {
-            val arr = JSONArray(raw)
-            (0 until arr.length()).mapNotNull { i ->
-                val o = arr.optJSONObject(i) ?: return@mapNotNull null
-                val name = o.optString("name").trim()
-                if (name.isBlank()) return@mapNotNull null
-                UserPreset(
-                    name = name,
-                    layout = o.optJSONObject("layout") ?: JSONObject(),
-                    theme = o.optJSONObject("theme") ?: JSONObject()
-                )
-            }
-        }.getOrDefault(emptyList())
+    enum class Kind(val label: String) { LAYOUT("layout"), THEME("theme") }
+    data class UserPreset(val name: String, val kind: Kind, val data: JSONObject)
+    private val visualKeys = setOf("scrollingTextRowTextColor", "scrollingTextRowBackgroundColor",
+        "scrollingTextRowEffect", "glitchTrail", "penumbraTrail", "fireTrail", "gestureTrailEnabled",
+        "gestureTrailColor", "gestureTrailSizeDp", "gestureTrailOpacity", "rgbEffectSpeed", "effectAnimationMode")
+    private fun prefs(c: Context) = c.getSharedPreferences("evokb_user_presets",Context.MODE_PRIVATE)
+    private fun part(src: JSONObject, visual: Boolean) = JSONObject().apply {
+        src.keys().forEach { if ((it in visualKeys) == visual) put(it, src.get(it)) }
     }
+    fun previewLayout(c: Context, layout: JSONObject, visuals: JSONObject = KeyboardPrefs.exportLayoutJson(c)) =
+        part(layout,false).apply { visualKeys.forEach { if (visuals.has(it)) put(it, visuals.get(it)) } }
 
-    /** Saves the current layout + theme under [name] (replacing any same-named preset). */
-    fun saveCurrent(context: Context, name: String): List<UserPreset> {
-        val clean = name.trim().take(MAX_NAME)
-        if (clean.isBlank()) return list(context)
-        val snapshot = UserPreset(
-            name = clean,
-            layout = KeyboardPrefs.exportLayoutJson(context),
-            theme = KeyboardThemeStore.exportJson(context)
-        )
-        val updated = list(context).filterNot { it.name.equals(clean, ignoreCase = true) } + snapshot
-        persist(context, updated.takeLast(MAX))
-        return list(context)
+    fun list(c: Context, kind: Kind): List<UserPreset> {
+        val p = prefs(c)
+        val raw = p.getString(kind.label,null) ?: p.getString("presets",null) ?: return emptyList()
+        return runCatching { decode(JSONArray(raw),kind) }.getOrDefault(emptyList())
     }
-
-    fun delete(context: Context, name: String): List<UserPreset> {
-        persist(context, list(context).filterNot { it.name.equals(name.trim(), ignoreCase = true) })
-        return list(context)
+    private fun decode(array: JSONArray, kind: Kind) = (0 until array.length()).mapNotNull { i ->
+        val row = array.optJSONObject(i) ?: return@mapNotNull null
+        val name = row.optString("name").trim().take(40)
+        val payload = row.optJSONObject(kind.label) ?: return@mapNotNull null
+        if (name.isBlank() || payload.length()==0) return@mapNotNull null
+        val data = if (kind == Kind.LAYOUT) part(payload,false) else {
+            row.optJSONObject("layout")?.let { payload.put("presetVisuals",part(it,true)) }
+            payload
+        }
+        if (data.length()==0) null else UserPreset(name,kind,data)
     }
-
-    fun exportJson(context: Context): JSONObject = JSONObject().apply {
-        put("format", "evokb_user_presets")
-        put("version", 1)
-        put("presets", presetsToJson(list(context)))
+    private fun encode(items: List<UserPreset>) = JSONArray().apply {
+        items.forEach { put(JSONObject().put("name",it.name).put(it.kind.label,it.data)) }
     }
-
-    /** Exports a single preset using the same envelope as [exportJson], for per-preset export. */
-    fun exportPresetJson(preset: UserPreset): JSONObject = JSONObject().apply {
-        put("format", "evokb_user_presets")
-        put("version", 1)
-        put("presets", presetsToJson(listOf(preset)))
+    private fun persist(c: Context,kind: Kind,items: List<UserPreset>) {
+        prefs(c).edit().putString(kind.label,encode(items).toString()).apply()
     }
-
-    /**
-     * Imports presets from an exported envelope (single-preset or bulk — same format) and
-     * merges them into the saved list, replacing any same-named presets. Returns how many
-     * were imported, or 0 if the file isn't a valid preset export.
-     */
-    fun import(context: Context, json: JSONObject): Int {
+    fun saveCurrent(c: Context,name: String,kind: Kind) {
+        val clean = name.trim().take(40)
+        require(clean.isNotEmpty())
+        val layout = KeyboardPrefs.exportLayoutJson(c)
+        val data = if (kind == Kind.LAYOUT) part(layout,false) else KeyboardThemeStore.exportJson(c)
+            .put("presetVisuals",part(layout,true))
+        merge(c,kind,listOf(UserPreset(clean,kind,data)))
+    }
+    fun delete(c: Context,item: UserPreset) = persist(c,item.kind,list(c,item.kind).filterNot { it.name.equals(item.name,true) })
+    fun export(items: List<UserPreset>) = JSONObject().put("format","evokb_user_presets")
+        .put("version",2).put("presets",encode(items))
+    fun import(c: Context,json: JSONObject,kind: Kind): Int {
         if (json.optString("format") != "evokb_user_presets") return 0
-        val arr = json.optJSONArray("presets") ?: return 0
-        val incoming = (0 until arr.length()).mapNotNull { i ->
-            val o = arr.optJSONObject(i) ?: return@mapNotNull null
-            val name = o.optString("name").trim().take(MAX_NAME)
-            if (name.isBlank()) return@mapNotNull null
-            UserPreset(name, o.optJSONObject("layout") ?: JSONObject(), o.optJSONObject("theme") ?: JSONObject())
+        val rows = json.optJSONArray("presets") ?: return 0
+        val items = decode(rows,kind).distinctBy { it.name.lowercase() }
+        if (items.isNotEmpty()) merge(c,kind,items)
+        return items.size
+    }
+    private fun merge(c: Context,kind: Kind,items: List<UserPreset>) {
+        val names = items.map { it.name.lowercase() }.toSet()
+        val merged = list(c,kind).filterNot { it.name.lowercase() in names } + items
+        require(merged.size <= 50) { "Up to 50 saved ${kind.label}s. Delete one first." }
+        persist(c,kind,merged)
+    }
+    fun apply(c: Context,item: UserPreset) {
+        if (item.kind == Kind.LAYOUT) KeyboardPrefs.importLayoutJson(c,previewLayout(c,item.data))
+        else {
+            KeyboardThemeStore.importJson(c,item.data)
+            item.data.optJSONObject("presetVisuals")?.let { KeyboardPrefs.importVisuals(c,part(it,true)) }
         }
-        if (incoming.isEmpty()) return 0
-        val incomingNames = incoming.map { it.name.lowercase() }.toSet()
-        val merged = list(context).filterNot { it.name.lowercase() in incomingNames } + incoming
-        persist(context, merged.takeLast(MAX))
-        return incoming.size
     }
-
-    /** Applies a user preset to the live keyboard (layout + theme). */
-    fun apply(context: Context, preset: UserPreset) {
-        KeyboardPrefs.importLayoutJson(context, preset.layout)
-        if (preset.theme.length() > 0) KeyboardThemeStore.importJson(context, preset.theme)
-    }
-
-    private fun persist(context: Context, presets: List<UserPreset>) {
-        prefs(context).edit().putString(KEY, presetsToJson(presets).toString()).apply()
-    }
-
-    private fun presetsToJson(presets: List<UserPreset>): JSONArray {
-        val arr = JSONArray()
-        presets.forEach { p ->
-            arr.put(JSONObject().apply {
-                put("name", p.name)
-                put("layout", p.layout)
-                put("theme", p.theme)
-            })
-        }
-        return arr
-    }
-
-    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }

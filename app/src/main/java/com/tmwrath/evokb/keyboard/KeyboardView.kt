@@ -22,6 +22,8 @@ import com.tmwrath.evokb.R
 import com.tmwrath.evokb.InteractionLogStore
 import com.tmwrath.evokb.model.TouchModel
 import com.tmwrath.evokb.theme.EffectColorResolver
+import com.tmwrath.evokb.theme.ThemeSection
+import com.tmwrath.evokb.theme.splitPanels
 import com.tmwrath.evokb.theme.KeyStyle
 import com.tmwrath.evokb.theme.KeyThemeTokens
 import com.tmwrath.evokb.theme.KeyboardTheme
@@ -335,8 +337,41 @@ class KeyboardView @JvmOverloads constructor(
             field = value.coerceIn(KeyboardPrefs.MIN_RGB_EFFECT_SPEED, KeyboardPrefs.MAX_RGB_EFFECT_SPEED)
             invalidate()
         }
+    private val breathHalo = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val breathEdge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val halo = PenumbraTrail()
+    var penumbraTrail = false
+        set(value) {
+            if (!value) halo.clear()
+            field = value
+            invalidate()
+        }
+    private val glitch = GlitchTrail()
+    var glitchTrail = false
+        set(value) {
+            if (!value) glitch.clear()
+            field = value
+            invalidate()
+        }
+    private val penumbra = mutableMapOf<Char, Long>()
+    fun clearTrailEffects() {
+        penumbra.clear()
+        glitch.clear()
+        halo.clear()
+        flames?.clear()
+    }
+    private var flames: FireField? = null
+    private var flameBitmap: Bitmap? = null
+    private val flamePaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    var fireTrail = false
+        set(value) {
+            if (!value) flames?.clear()
+            field = value
+            invalidate()
+        }
     var gestureTrailEnabled = KeyboardPrefs.DEFAULT_GESTURE_TRAIL_ENABLED
         set(value) {
+            if (!value) clearTrailEffects()
             field = value
             invalidate()
         }
@@ -419,7 +454,10 @@ class KeyboardView @JvmOverloads constructor(
         private set
 
     var symbolMode = false
-        private set
+        private set(value) {
+            if (value != field) panelChanging(ThemeSection.SYMBOLS, value)
+            field = value
+        }
 
     // Number Pad layer: a real keyboard mode (not a popup/panel) that replaces the
     // QWERTY block with a 4x4 numeric grid. Opened by the "Num" action-bar button or
@@ -910,9 +948,43 @@ class KeyboardView @JvmOverloads constructor(
     var shiftDoubleTapAction = KeyboardPrefs.SHIFT_ACTION_CAPS_LOCK
     var shiftHoldAction = KeyboardPrefs.SHIFT_ACTION_WORD_CASE
 
+    internal var videoReady = false
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+    internal var videoAllowed = true
+        set(value) {
+            if (!value) penumbra.clear()
+            field = value
+            syncVideo()
+        }
+    private var videoVisible = false
+    private val updateVideo = Runnable {
+        val src = keyboardTheme.keyboardVideo?.takeIf {
+            videoAllowed && videoVisible && isShown && keyboardTheme.enabled && !keyboardTheme.adaptiveColorsEnabled
+        }
+        (parent as? VideoHost)?.display(this, src)
+    }
+    private fun syncVideo() {
+        if (!isAttachedToWindow) return
+        removeCallbacks(updateVideo)
+        post(updateVideo)
+    }
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        if (!isVisible) cancelPanelMotion()
+        super.onVisibilityAggregated(isVisible)
+        if (!isVisible) penumbra.clear()
+        videoVisible = isVisible
+        syncVideo()
+    }
+
     var keyboardTheme: KeyboardTheme = KeyboardTheme.default()
         set(value) {
-            field = value
+            if (value.keyEffect != KeyboardTheme.EFFECT_PENUMBRA_KEYS) penumbra.clear()
+            field = value.splitPanels()
+            syncVideo()
             mergedKeyStyleCache.clear()
             invalidate()
         }
@@ -934,12 +1006,6 @@ class KeyboardView @JvmOverloads constructor(
             invalidate()
         }
 
-    var themeSelectionEnabled = true
-        set(value) {
-            field = value
-            if (!value) selectedThemeToken = null
-            invalidate()
-        }
 
     var selectedThemeToken: String? = null
         set(value) {
@@ -950,10 +1016,16 @@ class KeyboardView @JvmOverloads constructor(
     var themeSelectionListener: ((token: String, label: String) -> Unit)? = null
 
     var clipboardPanelOpen = false
-        private set
+        private set(value) {
+            if (value != field) panelChanging(ThemeSection.CLIPBOARD, value)
+            field = value
+        }
 
     var notesPanelOpen = false
-        private set
+        private set(value) {
+            if (value != field) panelChanging(ThemeSection.NOTES, value)
+            field = value
+        }
 
     private val notesItems = mutableListOf<NotesUiItem>()
     private val notesItemRects = mutableMapOf<String, RectF>()
@@ -967,7 +1039,10 @@ class KeyboardView @JvmOverloads constructor(
     private var notesPanelMoved = false
 
     var dictionaryPanelOpen = false
-        private set
+        private set(value) {
+            if (value != field) panelChanging(ThemeSection.DICTIONARY, value)
+            field = value
+        }
 
     // Dictionary panel state. Entries are plain strings (UserPhraseStore), so the entry
     // text doubles as the row id in the hit-test maps.
@@ -1028,7 +1103,16 @@ class KeyboardView @JvmOverloads constructor(
     private val terminalCtrlRect = RectF()
     private var terminalBarTopPx = 0f
     private var terminalPanelOpen = false
+        set(value) {
+            if (value != field) panelChanging(ThemeSection.TERMINAL, value)
+            field = value
+        }
     private var calculatorPanelOpen = false
+        set(value) {
+            if (value != field) panelChanging(ThemeSection.CALCULATOR, value)
+            field = value
+        }
+    private var calculatorPressed: String? = null
     private val calculatorExpression = StringBuilder()
     private var calculatorCursor = 0
     private var calculatorOffsets = floatArrayOf(0f)
@@ -1045,6 +1129,10 @@ class KeyboardView @JvmOverloads constructor(
 
     // Trackpad (caret navigation) panel state.
     private var trackpadPanelOpen = false
+        set(value) {
+            if (value != field) panelChanging(ThemeSection.TRACKPAD, value)
+            field = value
+        }
     private var trackpadDragActive = false
     private var trackpadDragStartX = 0f
     private var trackpadDragStartY = 0f
@@ -1060,6 +1148,10 @@ class KeyboardView @JvmOverloads constructor(
     // dismissible utility overlay, not a keyboard mode: it never remaps the letter keys and
     // the ordinary layout returns on close.
     private var webPanelOpen = false
+        set(value) {
+            if (value != field) panelChanging(ThemeSection.WEB, value)
+            field = value
+        }
     private val webPanelTokenRects = linkedMapOf<String, RectF>()
     private val webPanelControlRects = linkedMapOf<Char, RectF>()
     private var webPanelPressedToken: String? = null
@@ -1076,6 +1168,10 @@ class KeyboardView @JvmOverloads constructor(
 
     // Writer (handwriting input) panel state.
     private var writerPanelOpen = false
+        set(value) {
+            if (value != field) panelChanging(ThemeSection.WRITER, value)
+            field = value
+        }
     private val writerStrokes = mutableListOf<MutableList<HandwritingPoint>>()
     private var writerActiveStroke: MutableList<HandwritingPoint>? = null
     private var writerStrokeStartMs = 0L
@@ -1099,6 +1195,10 @@ class KeyboardView @JvmOverloads constructor(
     private var terminalPanelDownY = 0f
     private var terminalPanelMoved = false
     private var terminalSymbolsPanelOpen = false
+        set(value) {
+            if (value != field) panelChanging(ThemeSection.TERMINAL_SYMBOLS, value)
+            field = value
+        }
     private var terminalSymbolsLinuxTab = true
     private var terminalSymbolsScrollPx = 0f
     private var terminalSymbolGridScrollPx = 0f
@@ -1157,6 +1257,7 @@ class KeyboardView @JvmOverloads constructor(
     }
     private var emojiPanelOpen = false
         set(value) {
+            if (value != field) panelChanging(ThemeSection.EMOJI, value)
             if (!value && field) {
                 editingEmojiQuery = false
                 queryPressed = null
@@ -1896,6 +1997,7 @@ class KeyboardView @JvmOverloads constructor(
     }
 
     fun resetToLetters() {
+        cancelPanelMotion()
         val hadPanelOpen = terminalPanelOpen || terminalSymbolsPanelOpen || emojiPanelOpen ||
             calculatorPanelOpen || clipboardPanelOpen || notesPanelOpen || dictionaryPanelOpen ||
             writerPanelOpen || trackpadPanelOpen || webPanelOpen
@@ -2359,9 +2461,104 @@ class KeyboardView @JvmOverloads constructor(
         }
     }
 
+    internal var panelAnimation = PanelAnimation.OFF
+        set(value) {
+            if (field != value) cancelPanelMotion()
+            field = value
+        }
+    private var motionMode = PanelAnimation.OFF
+    private val compositor = PanelCompositor()
+    private var previousFrame: Bitmap? = null
+    private var motionTarget: ThemeSection? = null
+    private var motionStart = -1L
+
+    internal fun cancelPanelMotion() {
+        if (previousFrame != null) postInvalidateOnAnimation()
+        compositor.clear()
+        previousFrame = null
+        motionTarget = null
+        motionStart = -1L
+    }
+
+    private fun panelChanging(section: ThemeSection, opening: Boolean) {
+        // Clearing the previous panel during a panel-to-panel switch isn't a return.
+        if (!opening && (activePanel != section || (motionTarget != null && motionTarget != section))) return
+        val modes = keyboardTheme.panelAnimations
+        motionMode = (modes[section.token] ?: modes["global"])?.let { PanelAnimation.parse(it) } ?: panelAnimation
+        beginPanelMotion(if (opening) section else null)
+    }
+
+    private fun beginPanelMotion(next: ThemeSection?) {
+        cancelPanelMotion()
+        if (motionMode == PanelAnimation.OFF || width <= 0 || height <= 0 ||
+            themeEditorMode || layoutBlockEditorMode || calibrationMode ||
+            (android.os.Build.VERSION.SDK_INT >= 26 && !android.animation.ValueAnimator.areAnimatorsEnabled())) return
+        // Bound total transition pixels, including both Signal Loss frames; never keep editor pixels across sessions.
+        val pixelBudget = if (motionMode == PanelAnimation.GLITCH) 1_000_000.0 else 2_000_000.0
+        val scale = minOf(1.0, kotlin.math.sqrt(pixelBudget / width / height))
+        val old = try {
+            Bitmap.createBitmap(maxOf(1,(width*scale).toInt()), maxOf(1,(height*scale).toInt()), Bitmap.Config.ARGB_8888)
+        } catch (_: OutOfMemoryError) { return }
+        val snapshot = Canvas(old)
+        snapshot.scale(old.width.toFloat()/width,old.height.toFloat()/height)
+        drawKeyboardFrame(snapshot)
+        previousFrame = old
+        motionTarget = next
+    }
+
+    private fun drawPanelMotion(canvas: Canvas): Boolean {
+        val old = previousFrame ?: return false
+        val now = android.os.SystemClock.uptimeMillis()
+        if (motionStart < 0) motionStart = now
+        val duration = when (motionMode) {
+            PanelAnimation.DOTS -> 340f
+            PanelAnimation.GLITCH -> SIGNAL_LOSS_DURATION_MS.toFloat()
+            PanelAnimation.PENUMBRA -> 510f
+            else -> 240f
+        }
+        val t = (now-motionStart)/duration
+        if (activePanel != motionTarget || t >= 1f) {
+            cancelPanelMotion()
+            return false
+        }
+        compositor.colors = keyboardTheme.effectColors
+        compositor.render(canvas, old, width, height, resources.displayMetrics.density,
+            motionMode, if (motionMode == PanelAnimation.GLITCH) t else t*t*(3f-2f*t),
+            motionTarget == null, ::drawKeyboardFrame)
+        postInvalidateOnAnimation()
+        return true
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (width <= 0 || height <= 0) return
+        if (drawPanelMotion(canvas)) return
+        drawKeyboardFrame(canvas)
+        // Draw transient effects outside the scene cache, including the fade after lift.
+        if (activePanel != null) return
+        if (gestureTrailEnabled && penumbraTrail && !fireTrail) {
+            updateGestureTrailPaint()
+            if (halo.draw(canvas, android.os.SystemClock.uptimeMillis(), resources.displayMetrics.density,
+                    gestureTrailPaint.strokeWidth, gestureTrailPaint.alpha)) postInvalidateOnAnimation()
+            return
+        }
+        if (gestureTrailEnabled && glitchTrail && !fireTrail) {
+            updateGestureTrailPaint()
+            if (glitch.draw(canvas, android.os.SystemClock.uptimeMillis(), resources.displayMetrics.density,
+                    gestureTrailPaint.strokeWidth, gestureTrailPaint.color)) postInvalidateOnAnimation()
+            return
+        }
+        val fire = flames ?: return
+        val image = flameBitmap ?: return
+        val now = android.os.SystemClock.uptimeMillis()
+        if (!gestureTrailEnabled || !fireTrail || !fire.alive(now)) return
+        image.setPixels(fire.frame(now), 0, image.width, 0, 0, image.width, image.height)
+        flamePaint.alpha = gestureTrailOpacity * 255 / 100
+        drawViewBitmap(canvas, image, flamePaint)
+        postInvalidateOnAnimation()
+    }
+
+    private fun drawKeyboardFrame(canvas: Canvas) {
         // When only the scrolling text row animates, the rest of the keyboard is
         // static between input events — render it once into a bitmap and per tick
         // just blit it and redraw the row. Re-drawing every key 30x/sec for a
@@ -2611,7 +2808,7 @@ class KeyboardView @JvmOverloads constructor(
         }
 
         val defaultKeyboardBackgroundColor = Color.parseColor("#FFEFF1F5")
-        val currentKeyboardBackgroundColor = keyboardTheme.keyboardBackgroundColor ?: defaultKeyboardBackgroundColor
+        val currentKeyboardBackgroundColor = if (videoReady) Color.BLACK else keyboardTheme.keyboardBackgroundColor ?: defaultKeyboardBackgroundColor
         keyboardBackgroundPaint.color = currentKeyboardBackgroundColor
         val adaptiveKeyboardTextColor = readableTextColorFor(currentKeyboardBackgroundColor)
         val adaptiveKeyNormalPaint = Paint(keyNormalPaint).apply { color = defaultKeyFillFor(currentKeyboardBackgroundColor, special = false, pressed = false) }
@@ -2625,6 +2822,21 @@ class KeyboardView @JvmOverloads constructor(
         val signalLossKeyEffectActive = keyboardTheme.keyEffect == KeyboardTheme.EFFECT_SIGNAL_LOSS_KEYS
         val encryptedKeyEffectActive = keyboardTheme.keyEffect == KeyboardTheme.EFFECT_ENCRYPTED_KEYS
         val rgbKeyEffectActive = keyboardTheme.keyEffect == KeyboardTheme.EFFECT_RGB_KEYS
+        val pulseTime = android.os.SystemClock.uptimeMillis()
+        val breathing = keyboardTheme.keyEffect == KeyboardTheme.EFFECT_BREATHING && !numberPadMode
+        val breathLevel = if (breathing) Breathing.level(pulseTime, keyboardTheme.breathingSpeed) else 0f
+        val breathTint = effectColors.breathing ?: 0xFF38BDF8.toInt()
+        if (breathing) {
+            // Stroke-only falloff keeps the key face and wallpaper untouched.
+            breathHalo.color = breathTint
+            breathHalo.alpha = (breathLevel * 46).toInt()
+            breathHalo.strokeWidth = density * 3.4f
+            breathEdge.color = breathTint
+            breathEdge.alpha = (breathLevel * 225).toInt()
+            breathEdge.strokeWidth = density * 1.1f
+        }
+        if (keyboardTheme.keyEffect != KeyboardTheme.EFFECT_PENUMBRA_KEYS) penumbra.clear()
+        else if (penumbra.isNotEmpty()) penumbra.values.removeAll { pulseTime - it >= 510L }
         val livingKeyEffectActive = keyboardTheme.keyEffect == KeyboardTheme.EFFECT_LIVING_KEYS
         val keyEffectActive = horrorKeyEffectActive || aresKeyEffectActive || signalLossKeyEffectActive || encryptedKeyEffectActive || rgbKeyEffectActive || livingKeyEffectActive
         val horrorTimeMs = if (livingKeyEffectActive) android.os.SystemClock.uptimeMillis() else System.currentTimeMillis()
@@ -2639,8 +2851,12 @@ class KeyboardView @JvmOverloads constructor(
             }
             horrorRipples.removeAll { horrorTimeMs - it.startMs > duration }
         }
-        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), keyboardBackgroundPaint)
-        drawKeyboardBackgroundImage(canvas)
+        if (!videoReady) {
+            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), keyboardBackgroundPaint)
+            drawKeyboardBackgroundImage(canvas)
+        } else if (keyboardTheme.keyboardVideo != "beast") {
+            canvas.drawColor(0x66000000)
+        }
         val fullPanelOpen = terminalPanelOpen || terminalSymbolsPanelOpen || emojiPanelOpen || calculatorPanelOpen ||
             clipboardPanelOpen || notesPanelOpen || dictionaryPanelOpen || writerPanelOpen || trackpadPanelOpen ||
             webPanelOpen || (symbolMode && scrollableSymbolsEnabled)
@@ -2699,6 +2915,16 @@ class KeyboardView @JvmOverloads constructor(
             return
         }
 
+        if (symbolMode) {
+            keyboardTheme.perKeyStyles[ThemeSection.SYMBOLS.background]?.fillColor?.let { fill ->
+                for ((key, rect) in keyBounds) {
+                    if (!isArrowKey(key) && !(effectiveNumberRowVisible() && key.isDigit())) {
+                        scratchRowPaint.color = fill
+                        canvas.drawRect(rect, scratchRowPaint)
+                    }
+                }
+            }
+        }
         fun drawThemedRowBackground(block: String, rowToken: String, backgroundToken: String) {
             val rowRect = layoutBlockBounds[block] ?: return
             val backgroundStyle = themeStyleForToken(backgroundToken)
@@ -2741,8 +2967,10 @@ class KeyboardView @JvmOverloads constructor(
             val rowThemeToken = when {
                 isArrow -> KeyThemeTokens.ARROW_ROW
                 isNumberRowKey -> KeyThemeTokens.NUMBER_ROW
+                symbolMode -> ThemeSection.SYMBOLS.token
                 else -> null
             }
+            val mainKey = rowThemeToken == null && !numberPadMode
             val keyStyle = if (keyboardTheme.enabled && !themeUsesAdaptiveColors()) {
                 mergedKeyStyleFor(keyThemeToken, rowThemeToken)
             } else KeyStyle()
@@ -2754,15 +2982,15 @@ class KeyboardView @JvmOverloads constructor(
                 isSpecial -> adaptiveKeySpecialPaint
                 else -> adaptiveKeyNormalPaint
             }, keyStyle, key == pressedKey, out = scratchKeyFillPaint)
-            val horrorTextEffect = if (horrorKeyEffectActive) horrorTextInfection(key, rect, horrorTimeMs, density) else HorrorTextEffect(0f, 0f, 0f)
-            val signalLossTextEffect = if (signalLossKeyEffectActive) signalLossTextEffect(key, rect, horrorTimeMs, density) else SignalLossTextEffect(0f, 0f, 0f)
+            val horrorTextEffect = if ((mainKey && horrorKeyEffectActive)) horrorTextInfection(key, rect, horrorTimeMs, density) else HorrorTextEffect(0f, 0f, 0f)
+            val signalLossTextEffect = if ((mainKey && signalLossKeyEffectActive)) signalLossTextEffect(key, rect, horrorTimeMs, density) else SignalLossTextEffect(0f, 0f, 0f)
             val horrorIntensity = when {
-                aresKeyEffectActive -> horrorRippleIntensity(rect.centerX(), rect.centerY(), horrorTimeMs, density, ARES_RIPPLE_DURATION_MS)
-                horrorKeyEffectActive -> horrorTextEffect.red
-                signalLossKeyEffectActive -> signalLossTextEffect.intensity
+                (mainKey && aresKeyEffectActive) -> horrorRippleIntensity(rect.centerX(), rect.centerY(), horrorTimeMs, density, ARES_RIPPLE_DURATION_MS)
+                (mainKey && horrorKeyEffectActive) -> horrorTextEffect.red
+                (mainKey && signalLossKeyEffectActive) -> signalLossTextEffect.intensity
                 else -> 0f
             }
-            if (livingKeyEffectActive) {
+            if ((mainKey && livingKeyEffectActive)) {
                 val cx = rect.centerX()
                 val cy = rect.centerY()
                 livingMotion.begin(horrorTimeMs, cx / density, cy / density)
@@ -2785,6 +3013,8 @@ class KeyboardView @JvmOverloads constructor(
                         else -> Color.parseColor("#FF26282E")
                     }
                 }
+            } else if (videoReady && key != pressedKey && basePaint.alpha > 105) {
+                Paint(basePaint).apply { alpha = 105 }
             } else basePaint
             val hasCustomShape = keyStyle.fillColor != null || keyStyle.pressedFillColor != null || keyStyle.borderColor != null || keyStyle.borderWidthDp != null
             val keyBackgroundVisible = styleHasVisibleFill(keyStyle)
@@ -2807,12 +3037,13 @@ class KeyboardView @JvmOverloads constructor(
             val visualRect = visualRectForKey(key, rect)
             val keyCornerRadius = when {
                 keyCapsStyleActive -> (visualRect.height() * 0.22f).coerceAtLeast(cornerRadius)
-                livingKeyEffectActive -> (visualRect.height() * 0.46f).coerceAtLeast(cornerRadius)
+                (mainKey && livingKeyEffectActive) -> (visualRect.height() * 0.46f).coerceAtLeast(cornerRadius)
                 else -> cornerRadius
             }
             val keyBackdropColor = when {
                 isNumberRowKey -> numberRowBackdrop
                 isArrow -> arrowRowBackdrop
+                symbolMode -> keyboardTheme.perKeyStyles[ThemeSection.SYMBOLS.background]?.fillColor ?: currentKeyboardBackgroundColor
                 else -> currentKeyboardBackgroundColor
             }
             if (shouldDrawKeyShape) {
@@ -2825,11 +3056,11 @@ class KeyboardView @JvmOverloads constructor(
                     drawKeyCapsKey(canvas, visualRect, paint.color, key == pressedKey, density)
                 } else {
                     if (drawKeycapFill) canvas.drawRoundRect(visualRect, keyCornerRadius, keyCornerRadius, paint)
-                    if (livingKeyEffectActive && !drawKeycapFill && key == ' ') {
+                    if ((mainKey && livingKeyEffectActive) && !drawKeycapFill && key == ' ') {
                         livingSpacePaint.color = readableTextColorFor(keyBackdropColor)
                         livingSpacePaint.alpha = 23
                         canvas.drawRoundRect(visualRect, keyCornerRadius, keyCornerRadius, livingSpacePaint)
-                    } else if (!livingKeyEffectActive && keyStyle.borderColor == null) {
+                    } else if (!(mainKey && livingKeyEffectActive) && keyStyle.borderColor == null) {
                         // Space has no visible label by default, so when its fill is
                         // transparent it would vanish. Force the subtle auto-contrast
                         // outline by treating it as bg-colored so it stays locatable.
@@ -2837,7 +3068,7 @@ class KeyboardView @JvmOverloads constructor(
                         drawDefaultKeyBorderIfNeeded(canvas, visualRect, outlineFill, keyBackdropColor, density)
                     }
                 }
-                if (!livingKeyEffectActive) drawThemeBorderIfNeeded(canvas, visualRect, keyStyle, density)
+                if (!(mainKey && livingKeyEffectActive)) drawThemeBorderIfNeeded(canvas, visualRect, keyStyle, density)
                 if (isThemeSelected || isActionPreviewSelected) {
                     val inset = 1.5f * density
                     val selectionRect = RectF(visualRect.left + inset, visualRect.top + inset, visualRect.right - inset, visualRect.bottom - inset)
@@ -2846,17 +3077,22 @@ class KeyboardView @JvmOverloads constructor(
                 }
             } else {
                 // No keycap background, but a themed border can still outline the key.
-                if (!livingKeyEffectActive) drawThemeBorderIfNeeded(canvas, visualRect, keyStyle, density)
+                if (!(mainKey && livingKeyEffectActive)) drawThemeBorderIfNeeded(canvas, visualRect, keyStyle, density)
             }
             
             // Effects are visual overlays that must render regardless of theme mode
-            if (aresKeyEffectActive && horrorIntensity > 0f) {
+            if ((mainKey && aresKeyEffectActive) && horrorIntensity > 0f) {
                 drawHorrorKeyGlow(canvas, visualRect, horrorIntensity, density, EffectColorResolver.aresBright(effectColors))
             }
-            if (livingKeyEffectActive && livingMotion.light > 0f) {
+            if ((mainKey && livingKeyEffectActive) && livingMotion.light > 0f) {
                 drawLivingWash(canvas, visualRect, livingMotion.light, EffectColorResolver.living(effectColors, isDarkColor(currentKeyboardBackgroundColor)))
             }
 
+            val glowKey = breathLevel > 0.004f && mainKey && key != pressedKey
+            if (glowKey) {
+                canvas.drawRoundRect(visualRect, keyCornerRadius, keyCornerRadius, breathHalo)
+                canvas.drawRoundRect(visualRect, keyCornerRadius, keyCornerRadius, breathEdge)
+            }
             val baseLabel = when (key) {
                 KEY_SHIFT -> when {
                     symbolMode && symPage == 0 -> "2nd"
@@ -2879,7 +3115,7 @@ class KeyboardView @JvmOverloads constructor(
                 '.' -> "."
                 else -> symbolLabels[key] ?: if (isShifted) key.uppercaseChar().toString() else key.toString()
             }
-            val label = if (encryptedKeyEffectActive && !themeEditorMode && !symbolMode) {
+            val label = if ((mainKey && encryptedKeyEffectActive) && !themeEditorMode && !symbolMode) {
                 encryptedVisualLabel(key, baseLabel, horrorTimeMs)
             } else baseLabel
             if (label.isNotEmpty()) {
@@ -2893,8 +3129,9 @@ class KeyboardView @JvmOverloads constructor(
                 val originalLetterSpacing = textPaint.letterSpacing
                 val defaultTextColor = when {
                     keyCapsStyleActive -> Color.parseColor("#FFF5F7FA")
+                    videoReady && key != pressedKey && (keyStyle.textColor == null || isDarkColor(keyStyle.textColor)) -> Color.WHITE
                     keyStyle.textColor != null -> keyStyle.textColor
-                    !shouldDrawKeyShape -> adaptiveKeyboardTextColor
+                    !shouldDrawKeyShape || Color.alpha(paint.color) == 0 -> readableTextColorFor(keyBackdropColor)
                     else -> readableTextColorFor(paint.color)
                 }
                 // Effects take precedence over a manual theme text color so they
@@ -2902,23 +3139,23 @@ class KeyboardView @JvmOverloads constructor(
                 // honors keyStyle.textColor for the non-effect case.
                 val effectKeyColor = if (shouldDrawKeyShape) paint.color else currentKeyboardBackgroundColor
                 when {
-                    horrorKeyEffectActive && horrorTextEffect.red > 0f -> textPaint.color = horrorTextColor(
+                    (mainKey && horrorKeyEffectActive) && horrorTextEffect.red > 0f -> textPaint.color = horrorTextColor(
                         horrorTextEffect.red,
                         EffectColorResolver.bloodBright(effectColors),
                         EffectColorResolver.bloodStain(effectColors, isDarkColor(effectKeyColor))
                     )
-                    horrorKeyEffectActive && horrorTextEffect.dim > 0f -> textPaint.color = horrorDimTextColor(defaultTextColor, currentKeyboardBackgroundColor, horrorTextEffect.dim)
-                    signalLossKeyEffectActive && signalLossTextEffect.intensity > 0f -> textPaint.color = defaultTextColor
-                    rgbKeyEffectActive -> textPaint.color = rgbTextColor(key, horrorTimeMs)
-                    encryptedKeyEffectActive && effectColors.encrypted != null -> textPaint.color = EffectColorResolver.encrypted(effectColors, defaultTextColor)
-                    aresKeyEffectActive && horrorIntensity > 0f -> textPaint.color = horrorTextColor(
+                    (mainKey && horrorKeyEffectActive) && horrorTextEffect.dim > 0f -> textPaint.color = horrorDimTextColor(defaultTextColor, currentKeyboardBackgroundColor, horrorTextEffect.dim)
+                    (mainKey && signalLossKeyEffectActive) && signalLossTextEffect.intensity > 0f -> textPaint.color = defaultTextColor
+                    (mainKey && rgbKeyEffectActive) -> textPaint.color = rgbTextColor(key, horrorTimeMs)
+                    (mainKey && encryptedKeyEffectActive) && effectColors.encrypted != null -> textPaint.color = EffectColorResolver.encrypted(effectColors, defaultTextColor)
+                    (mainKey && aresKeyEffectActive) && horrorIntensity > 0f -> textPaint.color = horrorTextColor(
                         horrorIntensity,
                         EffectColorResolver.aresBright(effectColors),
                         EffectColorResolver.aresStain(effectColors, isDarkColor(effectKeyColor))
                     )
                     else -> textPaint.color = defaultTextColor
                 }
-                val drawAresShadow = aresKeyEffectActive && horrorIntensity > 0f
+                val drawAresShadow = (mainKey && aresKeyEffectActive) && horrorIntensity > 0f
                 if (drawAresShadow) {
                     // Halo defaults to the historic #CCFF1A1A; a custom Ares color tints it to match.
                     val aresGlow = if (effectColors.ares != null) {
@@ -2978,10 +3215,34 @@ class KeyboardView @JvmOverloads constructor(
                 val suppressSpaceLabelForWave = key == ' ' && (speechListening || speechWaveformDemo)
                 if (suppressSpaceLabelForWave) {
                     // Spacebar shows the live speech waveform instead of its label/hints.
-                } else if (signalLossKeyEffectActive && signalLossTextEffect.intensity > 0f) {
+                } else if ((mainKey && signalLossKeyEffectActive) && signalLossTextEffect.intensity > 0f) {
                     drawSignalLossText(canvas, label, textX, textY, defaultTextColor, signalLossTextEffect, density)
                 } else {
-                    canvas.drawText(label, textX, textY, textPaint)
+                    val onset = if (!mainKey || penumbra.isEmpty()) null else penumbra[key]
+                    if (glowKey && key.isLetter()) {
+                        val ink = textPaint.color
+                        textPaint.color = blendToward(ink, breathTint, .68f * breathLevel)
+                        textPaint.setShadowLayer(4f * density, 0f, 0f, breathEdge.color)
+                        canvas.drawText(label, textX, textY, textPaint)
+                        textPaint.clearShadowLayer()
+                        textPaint.color = ink
+                    } else if (onset == null) canvas.drawText(label, textX, textY, textPaint)
+                    else {
+                        val t = ((pulseTime - onset) / 510f).coerceIn(0f, 1f)
+                        val fade = ((1f - t) / .88f).coerceAtMost(1f)
+                        val power = (.72f + .28f * (t / .12f).coerceAtMost(1f)) * fade * fade * (3f - 2f * fade)
+                        val ink = textPaint.color
+                        val dx = (t * 4f - 1.2f) * density
+                        textPaint.color = android.graphics.Color.BLACK
+                        textPaint.setShadowLayer(8f * density, dx, -.6f * density, Color.argb((160 * power).toInt(), 255,255,255))
+                        canvas.drawText(label, textX, textY, textPaint)
+                        textPaint.setShadowLayer(2.2f * density, dx * .3f, 0f, Color.argb((240 * power).toInt(), 255,255,255))
+                        canvas.drawText(label, textX, textY, textPaint)
+                        textPaint.clearShadowLayer()
+                        textPaint.color = android.graphics.Color.argb((Color.alpha(ink) * (1f - power)).toInt(), Color.red(ink), Color.green(ink), Color.blue(ink))
+                        canvas.drawText(label, textX, textY, textPaint)
+                        textPaint.color = ink
+                    }
                 }
 
                 if (numberHint != null || letterSymbolHint != null || periodWebHint) {
@@ -3118,7 +3379,7 @@ class KeyboardView @JvmOverloads constructor(
                 textPaint.typeface = originalTypeface
                 textPaint.letterSpacing = originalLetterSpacing
             }
-            if (livingKeyEffectActive) canvas.restore()
+            if ((mainKey && livingKeyEffectActive)) canvas.restore()
         }
 
         if (!skipGestureTrail && swipeIntent?.active == true) drawGestureTrail(canvas)
@@ -3127,7 +3388,7 @@ class KeyboardView @JvmOverloads constructor(
         if (debugMode && showTouchDots) drawTouchDots(canvas, density)
         if (cursorControlListener == null) drawCursorLens(canvas, density)
         drawLongPressPopup(canvas, density)
-        val needsAnimationFrame = showScrollingTextRow || (debugMode && showTouchDots && touchDots.isNotEmpty()) ||
+        val needsAnimationFrame = breathing || penumbra.isNotEmpty() || showScrollingTextRow || (debugMode && showTouchDots && touchDots.isNotEmpty()) ||
             (keyEffectActive && horrorRipples.isNotEmpty()) || encryptedKeyEffectActive || rgbKeyEffectActive || livingKeyEffectActive
         if (needsAnimationFrame) {
             // Animate at the user-selected frame interval instead of every vsync; the
@@ -3136,8 +3397,8 @@ class KeyboardView @JvmOverloads constructor(
             // or the scrolling row is enabled — and ripples fire on every keypress.
             val frameDelayMs = when {
                 keyEffectActive && horrorRipples.isNotEmpty() -> effectFrameDelayMs
-                livingKeyEffectActive -> effectFrameDelayMs
-                rgbKeyEffectActive -> maxOf(RGB_FRAME_MS, effectFrameDelayMs)
+                livingKeyEffectActive || penumbra.isNotEmpty() -> effectFrameDelayMs
+                breathing || rgbKeyEffectActive -> maxOf(RGB_FRAME_MS, effectFrameDelayMs)
                 encryptedKeyEffectActive -> maxOf(ENCRYPTED_FRAME_MS, effectFrameDelayMs)
                 else -> maxOf(IDLE_ANIMATION_FRAME_MS, effectFrameDelayMs)
             }
@@ -3259,6 +3520,7 @@ class KeyboardView @JvmOverloads constructor(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) cancelPanelMotion()
         val action = event.actionMasked
         val changed = event.actionIndex
         val rollover = action == MotionEvent.ACTION_POINTER_DOWN && regularKeyContact && !longPressFired &&
@@ -3294,10 +3556,19 @@ class KeyboardView @JvmOverloads constructor(
 
     private fun handleKeyContact(event: MotionEvent): Boolean {
         // Consume locally before generic repeats, shortcuts, swipe input or editor dispatch.
-        if (calculatorPanelOpen && handleCalculatorDisplay(event)) return true
+        if (calculatorPanelOpen) {
+            val hit = when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> calculatorButtonRects.entries.firstOrNull { it.value.contains(event.x, event.y) }?.key
+                else -> null
+            }
+            if (hit != calculatorPressed) {
+                calculatorPressed = hit
+                invalidate()
+            }
+            if (handleCalculatorDisplay(event)) return true
+        }
         if (handleQueryContact(event)) return true
         if (layoutBlockEditorMode) return handleLayoutBlockEditorTouch(event)
-        if (themeEditorMode && !themeSelectionEnabled) return true
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 logRawTouch("raw_down", event.x, event.y, hitTest(event.x, event.y), "start", event)
@@ -3347,6 +3618,9 @@ class KeyboardView @JvmOverloads constructor(
                 micSpacebarHoldArmed = false
                 keyCommittedOnDown = false
                 pressedKey = hitTest(event.x, event.y)
+                if (keyboardTheme.keyEffect == KeyboardTheme.EFFECT_PENUMBRA_KEYS && !themeEditorMode && !calibrationMode) {
+                    pressedKey?.takeIf { it.isLetter() }?.let { penumbra[it] = android.os.SystemClock.uptimeMillis() }
+                }
                 regularKeyContact = pressedKey != null && !themeEditorMode && !calibrationMode &&
                     !(symbolMode && scrollableSymbolsEnabled)
                 spacebarDownSection = if (pressedKey == ' ') spacebarSectionFor(event.x) else SPACE_SECTION_LEFT
@@ -3667,6 +3941,7 @@ class KeyboardView @JvmOverloads constructor(
                 return true
             }
             MotionEvent.ACTION_CANCEL -> {
+                clearTrailEffects()
                 logRawTouch("raw_cancel", event.x, event.y, pressedKey, "cancel", event)
                 repeatHandler.removeCallbacks(clipboardLongPressRunnable)
                 clipboardLongPressFired = false
@@ -3790,7 +4065,8 @@ class KeyboardView @JvmOverloads constructor(
     }
 
     private fun drawGestureTrail(canvas: Canvas) {
-        if (!gestureTrailEnabled || gesturePoints.size < 2) return
+        if (activePanel != null) return
+        if (!gestureTrailEnabled || fireTrail || glitchTrail || penumbraTrail || gesturePoints.size < 2) return
         updateGestureTrailPaint()
         gestureTrailPath.reset()
         gestureTrailPath.moveTo(gesturePoints.first().x, gesturePoints.first().y)
@@ -3904,11 +4180,46 @@ class KeyboardView @JvmOverloads constructor(
         val key = hitTest(x, y)?.lowercaseChar()
         val wasActive = intent.active
         intent.sample(x, y, key)
+        if (gestureTrailEnabled && intent.active) {
+            val start = if (wasActive) gesturePoints.lastIndex else 1
+            if (fireTrail) depositFire(start, eventTime)
+            else if (glitchTrail || penumbraTrail) {
+                for (i in maxOf(1, start) until gesturePoints.size) {
+                    val a = gesturePoints[i - 1]
+                    val b = gesturePoints[i]
+                    if (penumbraTrail) halo.stroke(a.x, a.y, b.x, b.y, eventTime)
+                    else glitch.stroke(a.x, a.y, b.x, b.y, resources.displayMetrics.density, eventTime)
+                }
+                postInvalidateOnAnimation()
+            }
+        }
         if (!wasActive && intent.active) {
             repeatHandler.removeCallbacks(longPressRunnable)
             repeatHandler.removeCallbacks(enterLongPressRunnable)
         }
         if (key != null && key.isLetter()) enterGestureLetter(key, eventTime - gestureStartClockMs)
+    }
+
+    private fun depositFire(start: Int, now: Long) {
+        if (width <= 0 || height <= 0) return
+        val density = resources.displayMetrics.density
+        val scale = maxOf(density, width / 640f, height / 420f)
+        val w = (width / scale).toInt().coerceAtLeast(2)
+        val h = (height / scale).toInt().coerceAtLeast(2)
+        if (flameBitmap?.width != w || flameBitmap?.height != h) {
+            flames = FireField(w, h)
+            flameBitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        }
+        val fire = flames ?: return
+        val sx = w.toFloat() / width
+        val sy = h.toFloat() / height
+        for (i in maxOf(1, start) until gesturePoints.size) {
+            val a = gesturePoints[i - 1]
+            val b = gesturePoints[i]
+            fire.stroke(a.x * sx, a.y * sy, b.x * sx, b.y * sy,
+                maxOf(1.4f, gestureTrailSizeDp * .6f * density / scale), now)
+        }
+        postInvalidateOnAnimation()
     }
 
     private fun finishGestureTrace(x: Float, y: Float, eventTime: Long): GestureTrainingCapture? {
@@ -4263,6 +4574,13 @@ class KeyboardView @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
+        cancelPanelMotion()
+        penumbra.clear()
+        removeCallbacks(updateVideo)
+        glitch.clear()
+        halo.clear()
+        flames = null
+        flameBitmap = null
         dismissEmojiSearch()
         keyPointers.reset()
         clearGestureTrace()
@@ -4649,9 +4967,9 @@ class KeyboardView @JvmOverloads constructor(
         canvas.clipRect(rect)
         fun drawOne(label: String, x: Float) {
             if (scrollingTextEffect == KeyboardPrefs.SCROLL_EFFECT_GLITCH) {
-                val jitter = (((now / 90 + x.toInt()) % 3) - 1) * 1.2f * density
+                val jitter = (((now / GlitchTrail.BEAT_MS + x.toInt()) % 3) - 1) * 1.2f * density
                 val oldColor = textPaint.color
-                textPaint.color = Color.parseColor("#FFFF3B6B")
+                textPaint.color = GlitchTrail.PINK
                 canvas.drawText(label, x + jitter, y, textPaint)
                 textPaint.color = oldColor
                 canvas.drawText(label, x - jitter, y, textPaint)
@@ -4681,10 +4999,8 @@ class KeyboardView @JvmOverloads constructor(
         val baseBg = keyboardTheme.keyboardBackgroundColor ?: Color.parseColor("#FFEFF1F5")
         val imageActive = backgroundImageActive()
         val barStyle = themeStyleForToken(KeyThemeTokens.TERMINAL_BAR)
-        // terminal_bar has no separate *_background token and now colors the buttons via
-        // All Key Fill, so the bar strip itself is just the keyboard background.
-        val keyboardBg = baseBg
-        val drawnBarBg = Color.TRANSPARENT
+        val drawnBarBg = keyboardTheme.perKeyStyles[ThemeSection.TERMINAL_ROW.background]?.fillColor ?: Color.TRANSPARENT
+        val keyboardBg = firstOpaqueOr(baseBg, drawnBarBg)
         val barFill = if (imageActive) imageRowSurfaceFill(drawnBarBg) else drawnBarBg
         canvas.drawRect(0f, top, width.toFloat(), top + h, Paint(toolbarPaint).apply { color = barFill })
         drawRowFadeBlend(canvas, RectF(0f, top, width.toFloat(), top + h), 0f)
@@ -4698,7 +5014,7 @@ class KeyboardView @JvmOverloads constructor(
         canvas.drawRoundRect(terminalCtrlRect, 14f * density, 14f * density, ctrlPaint)
         drawThemedDefaultBorder(canvas, terminalCtrlRect, ctrlPaint.color, keyboardBg, ctrlStyle, density)
         textPaint.textAlign = Paint.Align.CENTER
-        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.typeface = barStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
         textPaint.textSize = 14f * density
         textPaint.color = themedButtonTextColor(KeyThemeTokens.TERMINAL_BAR, ctrlPaint.color)
         canvas.drawText(if (terminalCtrlArmed) "CTRL*" else "CTRL", terminalCtrlRect.centerX(), terminalCtrlRect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
@@ -4751,7 +5067,7 @@ class KeyboardView @JvmOverloads constructor(
         textPaint.textAlign = Paint.Align.LEFT
         textPaint.color = panelTextColor
         textPaint.textSize = 13f * density
-        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
         canvas.drawText("Terminal Symbols", 12f * density, top + 28f * density, textPaint)
         textPaint.textAlign = Paint.Align.CENTER
         textPaint.color = closeStyle.textColor ?: readableTextColorFor(closeFill.color)
@@ -4805,7 +5121,7 @@ class KeyboardView @JvmOverloads constructor(
             drawThemedDefaultBorder(canvas, rect, fill.color, keyboardBg, tabStyle, density)
             textPaint.color = tabStyle.textColor ?: readableTextColorFor(fill.color)
             textPaint.textSize = 12.5f * density
-            textPaint.typeface = Typeface.DEFAULT_BOLD
+            textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
             canvas.drawText(label, rect.centerX(), rect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
         }
         drawTab(terminalLinuxTabRect, "Linux", terminalSymbolsLinuxTab)
@@ -4828,7 +5144,7 @@ class KeyboardView @JvmOverloads constructor(
                 textPaint.textAlign = Paint.Align.LEFT
                 textPaint.color = phraseStyle.textColor ?: readableTextColorFor(fill.color)
                 textPaint.textSize = 12f * density
-                textPaint.typeface = Typeface.DEFAULT_BOLD
+                textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
                 canvas.drawText(ellipsizeForWidth(phrase, rect.width() - 16f * density, textPaint), rect.left + 8f * density, rect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
                 textPaint.textAlign = Paint.Align.CENTER
             }
@@ -4969,7 +5285,7 @@ class KeyboardView @JvmOverloads constructor(
         textPaint.textAlign = Paint.Align.LEFT
         textPaint.color = panelTextColor
         textPaint.textSize = 13f * density
-        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
         canvas.drawText("Terminal Commands", 12f * density, top + 28f * density, textPaint)
 
         textPaint.textAlign = Paint.Align.CENTER
@@ -5003,9 +5319,9 @@ class KeyboardView @JvmOverloads constructor(
                 drawRowFadeBlend(canvas, row, 12f * density)
                 drawThemedDefaultBorder(canvas, row, rowFill.color, keyboardBg, rowStyle, density)
                 textPaint.textAlign = Paint.Align.LEFT
-                textPaint.color = readableTextColorFor(rowFill.color)
+                textPaint.color = rowStyle.textColor ?: readableTextColorFor(firstOpaqueOr(keyboardBg, rowFill.color))
                 textPaint.textSize = 12.5f * density
-                textPaint.typeface = Typeface.DEFAULT_BOLD
+                textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
                 val preview = ellipsizeForWidth(command, row.width() - 32f * density, textPaint)
                 canvas.drawText(preview, row.left + 18f * density, row.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
             }
@@ -5150,10 +5466,14 @@ class KeyboardView @JvmOverloads constructor(
         textPaint.textAlign = Paint.Align.CENTER
         textPaint.textSize = 24f * density
         textPaint.color = textColor
-        textPaint.typeface = Typeface.DEFAULT
+        textPaint.typeface = barStyle.resolveTypeface(Typeface.DEFAULT)
         favorites.forEach { emoji ->
             val rect = RectF(x, top + 5f * density, x + itemW, top + 5f * density + itemH)
             emojiBarRects[emoji] = rect
+            if (styleHasVisibleFill(barStyle)) {
+                canvas.drawRoundRect(rect, 10f*density, 10f*density, themedFillPaint(toolbarButtonPaint, barStyle, false))
+            }
+            drawThemeBorderIfNeeded(canvas, rect, barStyle, density)
             canvas.drawText(emoji, rect.centerX(), rect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
             x += itemW + gap
         }
@@ -5246,7 +5566,7 @@ class KeyboardView @JvmOverloads constructor(
             }
             val pressed = queryPressed == target || (key == KEY_SHIFT && queryShift)
             val style = if (keyboardTheme.enabled && !themeUsesAdaptiveColors())
-                mergedKeyStyleFor(themeTokenForKey(key), if (key.isDigit()) KeyThemeTokens.NUMBER_ROW else null) else KeyStyle()
+                themeStyleForToken(KeyThemeTokens.PANEL_ACTION) else KeyStyle()
             val fill = themedFillPaint(when {
                 pressed -> adaptiveKeyPressedPaint
                 key == KEY_SHIFT || key == KEY_BACKSPACE || key == KEY_SYM -> adaptiveKeySpecialPaint
@@ -5297,7 +5617,7 @@ class KeyboardView @JvmOverloads constructor(
         textPaint.textAlign = Paint.Align.LEFT
         textPaint.color = panelTextColor
         textPaint.textSize = 13f * density
-        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
         canvas.drawText("Emoji", 12f * density, top + 28f * density, textPaint)
         textPaint.textAlign = Paint.Align.CENTER
         textPaint.color = closeStyle.textColor ?: readableTextColorFor(closeFill.color)
@@ -5363,7 +5683,7 @@ class KeyboardView @JvmOverloads constructor(
             if (rowBottom >= gridTop && rowTop <= gridBottom) {
                 if (line.title != null) {
                     textPaint.textAlign = Paint.Align.LEFT
-                    textPaint.typeface = Typeface.DEFAULT_BOLD
+                    textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
                     textPaint.textSize = 13f*density
                     textPaint.color = panelTextColor
                     canvas.drawText(line.title, 12f*density, rowBottom - 5f*density, textPaint)
@@ -5941,7 +6261,7 @@ class KeyboardView @JvmOverloads constructor(
         }
 
         fun drawToolbarButton(rect: RectF, token: String, label: String, active: Boolean = false, textSizeSp: Float = 14f) {
-            val style = if (keyboardTheme.enabled && !themeUsesAdaptiveColors()) keyboardTheme.styleFor(token) else KeyStyle()
+            val style = if (keyboardTheme.enabled && !themeUsesAdaptiveColors()) mergedKeyStyleFor(token, KeyThemeTokens.ACTION_BAR) else KeyStyle()
             val fill = themedFillPaint(if (active) toolbarActive else toolbarButton, style, active)
             // Follow the key fill: only paint a button background when the fill is set
             // (or the button is active), otherwise the button floats on the bar.
@@ -6117,7 +6437,7 @@ class KeyboardView @JvmOverloads constructor(
         val bg = panelStyle.fillColor ?: baseBg
         canvas.drawRect(0f, top, width.toFloat(), fullPanelVisualBottom(), Paint(clipboardPanelPaint).apply { color = imagePanelSurfaceFill(panelStyle.fillColor, baseBg) })
         drawPanelEdgeFade(canvas, top, bottom)
-        val textPaint = Paint(textPaint).apply { color = panelStyle.textColor ?: readableTextColorFor(bg); textAlign = Paint.Align.RIGHT; textSize = 20f * density }
+        val textPaint = Paint(textPaint).apply { typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD); color = panelStyle.textColor ?: readableTextColorFor(bg); textAlign = Paint.Align.RIGHT; textSize = 20f * density }
         val subPaint = Paint(textPaint).apply { color = panelStyle.textColor ?: blendToward(readableTextColorFor(bg), bg, 0.18f); textSize = 16f * density }
         drawCalculatorExpression(canvas, density, textPaint)
         canvas.drawText(calculatorResult.ifBlank { " " }, width - 16f*density, top + 55f*density, subPaint)
@@ -6142,7 +6462,7 @@ class KeyboardView @JvmOverloads constructor(
                 val op = label in listOf("+","-","×","÷","^","√","=","Insert")
                 val token = if (op) KeyThemeTokens.PANEL_ACTION else KeyThemeTokens.PANEL_ROW
                 val style = themeStyleForToken(token)
-                val paint = themedFillPaint(Paint(keyNormalPaint).apply { color = defaultKeyFillFor(bg, special = op, pressed = false) }, style, false)
+                val paint = themedFillPaint(Paint(keyNormalPaint).apply { color = defaultKeyFillFor(bg, special = op, pressed = false) }, style, calculatorPressed == label)
                 canvas.drawRoundRect(rect, 10f*density, 10f*density, paint)
                 drawThemedDefaultBorder(canvas, rect, paint.color, bg, style, density)
                 val tp = Paint(textPaint).apply { color = style.textColor ?: readableTextColorFor(paint.color); textAlign = Paint.Align.CENTER; textSize = (style.fontSizeSp ?: if (label == "Insert") 15f else 18f)*density; typeface = style.resolveTypeface(Typeface.DEFAULT_BOLD) }
@@ -6220,7 +6540,7 @@ class KeyboardView @JvmOverloads constructor(
         textPaint.textAlign = Paint.Align.LEFT
         textPaint.color = panelTextColor
         textPaint.textSize = 14f * density
-        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
         canvas.drawText("Trackpad", 12f * density, top + 26f * density, textPaint)
         val closeRect = RectF(width - 52f * density, top + 5f * density, width - 8f * density, top + headerH - 5f * density)
         trackpadButtonRects["Close"] = closeRect
@@ -6268,21 +6588,21 @@ class KeyboardView @JvmOverloads constructor(
         if (ctx != null) {
             val before = ctx.before.takeLast(14).replace('\n', '⏎')
             val after = ctx.after.take(14).replace('\n', '⏎')
-            textPaint.typeface = Typeface.MONOSPACE
+            textPaint.typeface = panelStyle.resolveTypeface(Typeface.MONOSPACE)
             textPaint.textSize = 15f * density
             textPaint.color = onSurface
             canvas.drawText("$before│$after", trackpadSurfaceRect.centerX(), centerY - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
         } else {
-            textPaint.typeface = Typeface.DEFAULT
+            textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT)
             textPaint.textSize = 13f * density
             textPaint.color = blendToward(onSurface, surfaceFill.color, 0.35f)
             canvas.drawText("Drag to move the cursor", trackpadSurfaceRect.centerX(), centerY - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
         }
-        textPaint.typeface = Typeface.DEFAULT
+        textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT)
         textPaint.textSize = 11f * density
         textPaint.color = blendToward(onSurface, surfaceFill.color, 0.45f)
         canvas.drawText("← → characters · ↑ ↓ lines", trackpadSurfaceRect.centerX(), trackpadSurfaceRect.bottom - 12f * density, textPaint)
-        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
         textPaint.textAlign = Paint.Align.CENTER
     }
 
@@ -6315,7 +6635,7 @@ class KeyboardView @JvmOverloads constructor(
         canvas.drawRoundRect(toolbarCloseRect, 14f * density, 14f * density, closeFill)
         drawThemedDefaultBorder(canvas, toolbarCloseRect, closeFill.color, bg, actionStyle, density)
         textPaint.textAlign = Paint.Align.LEFT
-        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
         textPaint.color = panelTextColor
         textPaint.textSize = 14f * density
         // Keep a compact symbol in the panel header so the Web Panel has the same
@@ -6405,7 +6725,7 @@ class KeyboardView @JvmOverloads constructor(
                 textPaint.letterSpacing = 0f
             }
         }
-        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
         textPaint.textAlign = Paint.Align.CENTER
     }
 
@@ -6426,7 +6746,7 @@ class KeyboardView @JvmOverloads constructor(
         textPaint.textAlign = Paint.Align.LEFT
         textPaint.color = panelTextColor
         textPaint.textSize = 14f * density
-        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
         canvas.drawText("Writer", 12f * density, top + 26f * density, textPaint)
         val closeRect = RectF(width - 52f * density, top + 5f * density, width - 8f * density, top + headerH - 5f * density)
         writerButtonRects["Close"] = closeRect
@@ -6456,13 +6776,13 @@ class KeyboardView @JvmOverloads constructor(
                 canvas.drawRoundRect(rect, 12f * density, 12f * density, fill)
                 drawThemedDefaultBorder(canvas, rect, fill.color, bg, themeStyleForToken(KeyThemeTokens.PANEL_ROW), density)
                 textPaint.textSize = 16f * density
-                textPaint.color = readableTextColorFor(fill.color)
+                textPaint.color = panelStyle.textColor ?: readableTextColorFor(fill.color)
                 canvas.drawText(candidate.text, rect.centerX(), rect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
             }
         } else {
             textPaint.textAlign = Paint.Align.CENTER
             textPaint.textSize = 12f * density
-            textPaint.typeface = Typeface.DEFAULT
+            textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT)
             textPaint.color = blendToward(panelTextColor, bg, 0.35f)
             val hint = if (HandwritingStore.trainedCharCount(context) == 0) {
                 "Write a letter below — train your handwriting in EvoKB Settings → Input → Writer Trainer"
@@ -6488,7 +6808,7 @@ class KeyboardView @JvmOverloads constructor(
             canvas.drawRoundRect(rect, 12f * density, 12f * density, fill)
             drawThemedDefaultBorder(canvas, rect, fill.color, bg, style, density)
             textPaint.textSize = 15f * density
-            textPaint.typeface = Typeface.DEFAULT_BOLD
+            textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
             textPaint.color = style.textColor ?: readableTextColorFor(fill.color)
             canvas.drawText(label, rect.centerX(), rect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
         }
@@ -6688,7 +7008,7 @@ class KeyboardView @JvmOverloads constructor(
         textPaint.textAlign = Paint.Align.LEFT
         textPaint.color = panelTextColor
         textPaint.textSize = 13f * density
-        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
         canvas.drawText(if (scrollableSymbolsAllSymbols) "Symbols — All" else "Symbols", 12f * density, top + 28f * density, textPaint)
         textPaint.textAlign = Paint.Align.CENTER
         textPaint.color = closeStyle.textColor ?: readableTextColorFor(closeFill.color)
@@ -6707,7 +7027,7 @@ class KeyboardView @JvmOverloads constructor(
                 canvas.clipRect(0f, clipTop, width.toFloat(), clipBottom)
                 if (line.title != null) {
                     textPaint.textAlign = Paint.Align.LEFT
-                    textPaint.typeface = Typeface.DEFAULT_BOLD
+                    textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
                     textPaint.textSize = 13f * density
                     textPaint.color = panelTextColor
                     canvas.drawText(line.title, 12f * density, rowBottom - 5f * density, textPaint)
@@ -6721,15 +7041,15 @@ class KeyboardView @JvmOverloads constructor(
                     symbolLabels[code] = label
                     symbolOutputs[code] = label.first()
                     val token = KeyThemeTokens.symbol(label)
-                    val style = if (keyboardTheme.enabled && !themeUsesAdaptiveColors()) keyboardTheme.styleFor(token) else KeyStyle()
+                    val style = themeStyleForToken(token)
                     val pressed = pressedKey == code && !scrollableSymbolPanelMoved
                     val fill = themedFillPaint(Paint(keyNormalPaint).apply { color = defaultKeyFillFor(keyboardBg, special = false, pressed = pressed) }, style, pressed)
                     // Follow the key fill: floating symbol unless a fill is set or it's pressed.
                     val symHasBg = pressed || styleHasVisibleFill(style)
                     if (symHasBg) {
                         canvas.drawRoundRect(rect, 10f * density, 10f * density, fill)
-                        drawThemedDefaultBorder(canvas, rect, fill.color, keyboardBg, style, density)
                     }
+                    drawThemedDefaultBorder(canvas, rect, fill.color, keyboardBg, style, density)
                     if (themeEditorMode && selectedThemeToken == token) {
                         val inset = 1.5f * density
                         canvas.drawRoundRect(RectF(rect.left + inset, rect.top + inset, rect.right - inset, rect.bottom - inset), 8f * density, 8f * density, themeSelectionPaint)
@@ -6777,7 +7097,7 @@ class KeyboardView @JvmOverloads constructor(
             val rect = pair.second
             targets[key] = rect
             val token = themeTokenForKey(key)
-            val style = if (keyboardTheme.enabled && !themeUsesAdaptiveColors()) keyboardTheme.styleFor(token) else KeyStyle()
+            val style = themeStyleForToken(KeyThemeTokens.PANEL_ACTION)
             val pressed = pressedKey == key && !moved
             val fill = themedFillPaint(Paint(keySpecialPaint).apply { color = defaultKeyFillFor(keyboardBg, special = key != ' ', pressed = pressed) }, style, pressed)
             val ctrlHasBg = pressed || styleHasVisibleFill(style)
@@ -6922,7 +7242,7 @@ class KeyboardView @JvmOverloads constructor(
         textPaint.textAlign = Paint.Align.LEFT
         textPaint.color = panelTextColor
         textPaint.textSize = 13f * density
-        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
         val titleY = top + 28f * density
         canvas.drawText(if (clipboardShowPinnedOnly) "Starred Clips" else "Unstarred Clips", 12f * density, titleY, textPaint)
         textPaint.textAlign = Paint.Align.CENTER
@@ -6938,7 +7258,7 @@ class KeyboardView @JvmOverloads constructor(
         textPaint.textSize = 20f * density
         textPaint.color = closeStyle.textColor ?: readableTextColorFor(closeFill.color)
         canvas.drawText("×", toolbarCloseRect.centerX(), toolbarCloseRect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
-        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
 
         val displayItems = visibleClipboardItems()
         if (displayItems.isEmpty()) {
@@ -6984,7 +7304,7 @@ class KeyboardView @JvmOverloads constructor(
                 if (!item.pinned) clipboardDeleteRects[item.id] = delRect
 
                 textPaint.textAlign = Paint.Align.CENTER
-                textPaint.color = blendToward(readableTextColorFor(rowPaint.color), rowPaint.color, 0.18f)
+                textPaint.color = blendToward((panelStyle.textColor ?: readableTextColorFor(firstOpaqueOr(keyboardBg, rowPaint.color))), rowPaint.color, 0.18f)
                 textPaint.textSize = 16f * density
                 canvas.drawText(if (item.pinned) "★" else "☆", pinRect.centerX(), pinRect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
                 if (!item.pinned) {
@@ -6992,7 +7312,7 @@ class KeyboardView @JvmOverloads constructor(
                 }
 
                 textPaint.textAlign = Paint.Align.LEFT
-                textPaint.color = readableTextColorFor(rowPaint.color)
+                textPaint.color = (panelStyle.textColor ?: readableTextColorFor(firstOpaqueOr(keyboardBg, rowPaint.color)))
                 textPaint.textSize = 12.5f * density
                 val preview = ellipsizeForWidth(item.text, row.width() - 96f * density, textPaint)
                 canvas.drawText(preview, row.left + 44f * density, row.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
@@ -7037,7 +7357,7 @@ class KeyboardView @JvmOverloads constructor(
         textPaint.textAlign = Paint.Align.LEFT
         textPaint.color = panelTextColor
         textPaint.textSize = 13f * density
-        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
         canvas.drawText("Notes", 12f * density, top + 28f * density, textPaint)
 
         textPaint.textAlign = Paint.Align.CENTER
@@ -7048,7 +7368,7 @@ class KeyboardView @JvmOverloads constructor(
         canvas.drawText("Manage", notesManageRect.centerX(), notesManageRect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
         textPaint.textSize = 20f * density
         canvas.drawText("×", toolbarCloseRect.centerX(), toolbarCloseRect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
-        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
 
         if (notesItems.isEmpty()) {
             textPaint.textAlign = Paint.Align.LEFT
@@ -7078,24 +7398,24 @@ class KeyboardView @JvmOverloads constructor(
                 val delRect = RectF(row.right - 42f * density, row.top + 8f * density, row.right - 8f * density, row.bottom - 8f * density)
                 notesDeleteRects[item.id] = delRect
                 textPaint.textAlign = Paint.Align.CENTER
-                textPaint.color = blendToward(readableTextColorFor(rowPaint.color), rowPaint.color, 0.18f)
+                textPaint.color = blendToward((panelStyle.textColor ?: readableTextColorFor(firstOpaqueOr(keyboardBg, rowPaint.color))), rowPaint.color, 0.18f)
                 textPaint.textSize = 16f * density
                 canvas.drawText("×", delRect.centerX(), delRect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
 
                 val textLeft = row.left + 14f * density
                 val textWidth = row.width() - 70f * density
                 textPaint.textAlign = Paint.Align.LEFT
-                textPaint.color = readableTextColorFor(rowPaint.color)
+                textPaint.color = (panelStyle.textColor ?: readableTextColorFor(firstOpaqueOr(keyboardBg, rowPaint.color)))
                 textPaint.textSize = 14f * density
-                textPaint.typeface = Typeface.DEFAULT_BOLD
+                textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
                 canvas.drawText(ellipsizeForWidth(item.title, textWidth, textPaint), textLeft, row.top + 26f * density, textPaint)
-                textPaint.typeface = Typeface.DEFAULT
+                textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT)
                 if (item.preview.isNotBlank()) {
                     textPaint.textSize = 12f * density
-                    textPaint.color = blendToward(readableTextColorFor(rowPaint.color), rowPaint.color, 0.32f)
+                    textPaint.color = blendToward((panelStyle.textColor ?: readableTextColorFor(firstOpaqueOr(keyboardBg, rowPaint.color))), rowPaint.color, 0.32f)
                     canvas.drawText(ellipsizeForWidth(item.preview, textWidth, textPaint), textLeft, row.top + 46f * density, textPaint)
                 }
-                textPaint.typeface = Typeface.DEFAULT_BOLD
+                textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
             }
             y += rowH
         }
@@ -7124,7 +7444,7 @@ class KeyboardView @JvmOverloads constructor(
         textPaint.textAlign = Paint.Align.LEFT
         textPaint.color = panelStyle.textColor ?: readableTextColorFor(keyboardBg)
         textPaint.textSize = 13f * density
-        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
         canvas.drawText("Dictionary", 12f * density, top + 28f * density, textPaint)
         textPaint.textAlign = Paint.Align.CENTER
         textPaint.color = actionStyle.textColor ?: readableTextColorFor(actionFill.color)
@@ -7133,7 +7453,7 @@ class KeyboardView @JvmOverloads constructor(
         textPaint.textSize = 20f * density
         canvas.drawText("×", toolbarCloseRect.centerX(), toolbarCloseRect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
         textPaint.textAlign = Paint.Align.LEFT
-        textPaint.typeface = Typeface.DEFAULT
+        textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT)
         textPaint.textSize = 12f * density
         textPaint.color = blendToward(panelStyle.textColor ?: readableTextColorFor(keyboardBg), keyboardBg, 0.25f)
         dictionaryItemRects.clear()
@@ -7157,7 +7477,7 @@ class KeyboardView @JvmOverloads constructor(
                     val rowPaint = adaptivePanelRowPaint.apply { color = imageRowSurfaceFill(panelRowFillFor(keyboardBg, pinned = false)) }
                     canvas.drawRoundRect(row, 12f * density, 12f * density, rowPaint)
                     drawThemedDefaultBorder(canvas, row, rowPaint.color, keyboardBg, themeStyleForToken(KeyThemeTokens.PANEL_ROW), density)
-                    textPaint.color = readableTextColorFor(rowPaint.color)
+                    textPaint.color = (panelStyle.textColor ?: readableTextColorFor(firstOpaqueOr(keyboardBg, rowPaint.color)))
                     canvas.drawText(ellipsizeForWidth(item, row.width() - 24f * density, textPaint), row.left + 12f * density, row.top + 25f * density, textPaint)
                 }
                 y += rowH
@@ -7165,7 +7485,7 @@ class KeyboardView @JvmOverloads constructor(
             canvas.restore()
             drawPanelScrollIndicator(canvas, density, top, bottom, dictionaryPanelScrollPx, dictionaryPanelMaxScrollPx())
         }
-        textPaint.typeface = Typeface.DEFAULT_BOLD
+        textPaint.typeface = panelStyle.resolveTypeface(Typeface.DEFAULT_BOLD)
         textPaint.textAlign = Paint.Align.CENTER
     }
 
@@ -7205,7 +7525,7 @@ class KeyboardView @JvmOverloads constructor(
         return (0.299 * r + 0.587 * g + 0.114 * b) < 150
     }
 
-    private fun backgroundImageActive(): Boolean = !keyboardTheme.adaptiveColorsEnabled && !keyboardTheme.keyboardBackgroundImageUri.isNullOrBlank()
+    private fun backgroundImageActive(): Boolean = videoReady || !keyboardTheme.adaptiveColorsEnabled && !keyboardTheme.keyboardBackgroundImageUri.isNullOrBlank()
 
     private fun translucentBarColor(base: Int): Int {
         val alpha = if (isDarkColor(base)) 150 else 115
@@ -7219,7 +7539,7 @@ class KeyboardView @JvmOverloads constructor(
     // Applies up to 68% opacity so the image remains visible. Uses the opaque color
     // for all logical decisions (text contrast, button fills) — only the draw paint changes.
     private fun imagePanelSurfaceFill(explicitFill: Int?, baseBg: Int, maxOpacity: Float = 0.68f): Int {
-        val color = explicitFill?.takeIf { Color.alpha(it) > 0 } ?: baseBg
+        val color = explicitFill ?: baseBg
         if (!backgroundImageActive()) return color
         val srcAlpha = color ushr 24 and 0xFF
         val maxAlpha = (0xFF * maxOpacity.coerceIn(0f, 1f)).toInt()
@@ -7409,8 +7729,13 @@ class KeyboardView @JvmOverloads constructor(
         }
     }
 
-    private fun readableTextColorFor(backgroundColor: Int): Int =
-        if (isDarkColor(backgroundColor)) Color.WHITE else Color.parseColor("#FF15161A")
+    private fun readableTextColorFor(backgroundColor: Int): Int {
+        val panel = activePanel
+        val backdrop = if (Color.alpha(backgroundColor) != 0) backgroundColor else
+            panel?.let { keyboardTheme.perKeyStyles[it.background]?.fillColor }?.takeIf { Color.alpha(it) > 0 }
+                ?: keyboardTheme.keyboardBackgroundColor ?: DEFAULT_KEYBOARD_BACKGROUND
+        return if (isDarkColor(backdrop)) Color.WHITE else Color.parseColor("#FF15161A")
+    }
 
     private fun colorDistance(a: Int, b: Int): Int {
         val ar = a ushr 16 and 0xFF
@@ -7443,8 +7768,11 @@ class KeyboardView @JvmOverloads constructor(
 
     private fun panelRowFillFor(keyboardBackgroundColor: Int, pinned: Boolean): Int {
         if (keyboardTheme.enabled && !themeUsesAdaptiveColors()) {
-            val style = keyboardTheme.styleFor(KeyThemeTokens.PANEL_ROW)
-            style.fillColor?.takeIf { Color.alpha(it) > 0 }?.let { return if (pinned) blendToward(it, PINNED_ROW_ACCENT, 0.18f) else it }
+            val style = themeStyleForToken(KeyThemeTokens.PANEL_ROW)
+            if (activePanel != null) {
+                val fill = style.fillColor ?: Color.TRANSPARENT
+                return if (pinned) blendToward(if (Color.alpha(fill) == 0) keyboardBackgroundColor else fill, PINNED_ROW_ACCENT, 0.18f) else fill
+            }
         }
         if (themeUsesAdaptiveColors()) {
             if (pinned) {
@@ -7503,8 +7831,36 @@ class KeyboardView @JvmOverloads constructor(
         )
     }
 
+    private val activePanel: ThemeSection?
+        get() = when {
+            terminalPanelOpen -> ThemeSection.TERMINAL
+            terminalSymbolsPanelOpen -> ThemeSection.TERMINAL_SYMBOLS
+            emojiPanelOpen -> ThemeSection.EMOJI
+            calculatorPanelOpen -> ThemeSection.CALCULATOR
+            writerPanelOpen -> ThemeSection.WRITER
+            trackpadPanelOpen -> ThemeSection.TRACKPAD
+            webPanelOpen -> ThemeSection.WEB
+            clipboardPanelOpen -> ThemeSection.CLIPBOARD
+            notesPanelOpen -> ThemeSection.NOTES
+            dictionaryPanelOpen -> ThemeSection.DICTIONARY
+            symbolMode -> ThemeSection.SYMBOLS
+            else -> null
+        }
+
     private fun themeStyleForToken(token: String): KeyStyle {
         if (!keyboardTheme.enabled || themeUsesAdaptiveColors()) return KeyStyle()
+        val panel = activePanel
+        if (panel != null) {
+            when (token) {
+                KeyThemeTokens.CALCULATOR_PANEL, KeyThemeTokens.PANEL_SURFACE ->
+                    return mergedKeyStyleCache.getOrPut(panel.background) {
+                        mergedKeyStyleFor(panel.token, null).copy(
+                            fillColor = keyboardTheme.perKeyStyles[panel.background]?.fillColor)
+                    }
+                KeyThemeTokens.PANEL_ACTION, KeyThemeTokens.PANEL_ROW -> return mergedKeyStyleFor(panel.token, null)
+            }
+            if (token.startsWith("symbol_")) return mergedKeyStyleFor(token, panel.token)
+        }
         // Container/background tokens are panels/surfaces, not keycaps. They must not
         // inherit the global All Key Background Fill, or changing key color paints
         // the calculator/panel background too. Key-shaped tokens still merge through
@@ -7617,13 +7973,10 @@ class KeyboardView @JvmOverloads constructor(
      */
     private fun themedFillPaint(base: Paint, style: KeyStyle, pressed: Boolean, out: Paint? = null): Paint {
         if (themeUsesAdaptiveColors()) return base
-        // A fully-transparent fill means "no fill" — fall back to the adaptive base
-        // (keyboard-background-derived) color. This keeps floating keys floating and
-        // keeps bar chips/buttons visible even though they inherit the now-transparent
-        // global key fill.
         val color = (if (pressed) style.pressedFillColor ?: style.fillColor else style.fillColor)
-            ?.takeIf { Color.alpha(it) > 0 }
-        if (color == null) return base
+            ?: if (!pressed && activePanel != null) Color.TRANSPARENT else return base
+        // An explicit zero alpha is a floating key, not a request for a white fallback.
+        if (Color.alpha(color) == 0) return (out?.apply { set(base) } ?: Paint(base)).apply { this.color = color }
         return (out?.apply { set(base) } ?: Paint(base)).apply {
             this.color = if (backgroundImageActive()) {
                 // Preserve original alpha from the theme color if it has transparency

@@ -118,7 +118,7 @@
     <!-- Theme settings -->
     <string name="theme_section_label">Theme</string>
     <string name="theme_key_style_editor_title">Key Style Editor</string>
-    <string name="theme_key_style_editor_desc">Use the live preview to select a key, then tune fill, text, borders, spacing, fonts, and effects below.</string>
+    <string name="theme_key_style_editor_desc">Use the live preview to select a key, then tune fill, text, borders, spacing and fonts below.</string>
     <string name="theme_symbol_key_picker_label">Symbol Panel Keys</string>
     <string name="theme_symbol_key_picker_desc">Pick any symbol from the Symbols panel to theme it with the same per-key options.</string>
     <string name="theme_suggestion_bar_background_fill_label">Bar Background Fill</string>
@@ -128,8 +128,8 @@
     <string name="theme_arrow_row_background_fill_label">Arrow Row Background Fill</string>
     <string name="theme_scrolling_text_row_background_fill_label">Scrolling Text Row Background Fill</string>
     <string name="theme_scrolling_text_row_background_fill_desc">Set the background fill color for the scrolling text row (marquee bar).</string>
-    <string name="theme_global_settings_section_title">Global Settings</string>
-    <string name="theme_global_settings_section_desc">Theme-wide colors and default key background behavior.</string>
+    <string name="theme_global_settings_section_title">Main Keyboard</string>
+    <string name="theme_global_settings_section_desc">Rows and panels follow these settings unless you customize them.</string>
     <string name="theme_keyboard_background_label">Keyboard Background Color</string>
     <string name="theme_keyboard_background_desc">Change the whole keyboard canvas color. Adaptive mode can derive dark/light-aware defaults from it.</string>
     <string name="theme_pick_background_image">Pick image</string>
@@ -156,7 +156,7 @@
     <string name="theme_spacebar_waveform_label">Voice waveform color</string>
     <string name="theme_spacebar_waveform_desc">Color of the live waveform shown in the spacebar while speech-to-text is listening. Leave default to follow Adaptive Colors.</string>
     <string name="theme_key_borders_label">Key Backgrounds</string>
-    <string name="theme_key_borders_desc">Quick shortcut: fill every key with a background, or clear it for floating letters. Fine-tune the color with All Key Background Fill below. Borders are separate.</string>
+    <string name="theme_key_borders_desc">Show key fills or use floating letters. Custom colors stay in place. Borders are separate.</string>
     <string name="theme_all_key_fill_label">All Key Background Fill</string>
     <string name="theme_all_key_fill_desc">Fill color for all keys. This is what shows the key background — a transparent fill means floating letters. Individual keys can override this.</string>
     <string name="theme_all_key_border_label">All Keys Border</string>
@@ -330,15 +330,18 @@
     <string name="user_dictionary_empty">No entries yet. Add words or phrases above and they\'ll show up as suggestions when you type something close to them.</string>
     <string name="user_dictionary_clear">Clear All</string>
     <string name="adaptive_helpers_title">Adaptive Helpers</string>
-    <string name="presets_section_title">Presets</string>
-    <string name="presets_section_desc">Choose a built-in keyboard layout, or save your current layout, features, and theme to switch back to later.</string>
+    <string name="preset_layout_heading">Layout Presets</string>
+    <string name="preset_theme_heading">Theme Presets</string>
+    <string name="presets_section_desc">Choose a layout and a theme independently.</string>
     <string name="presets_placeholder">Preset editor coming soon.</string>
-    <string name="preset_tab_system">Built-in Presets</string>
-    <string name="preset_tab_user">Saved Setups</string>
-    <string name="preset_save_current">Save current setup</string>
-    <string name="preset_import">Import setup</string>
+    <string name="preset_tab_layout">Layout</string>
+    <string name="preset_tab_theme">Theme</string>
+    <string name="preset_tab_system">Built-in</string>
+    <string name="preset_tab_user">User</string>
+    <string name="preset_save_current">Save current layout</string>
+    <string name="preset_import">Import layouts</string>
     <string name="preset_export_all">Export all</string>
-    <string name="preset_user_empty">No saved setups yet. Choose Save current setup to keep this keyboard configuration.</string>
+    <string name="preset_user_empty">No saved layouts yet.</string>
     <string name="magnet_keys_label">Magnet Keys</string>
     <string name="magnet_keys_desc">Let nearby keys gently attract thumb taps. This is experimental and can make Edge keys feel easier to hit.</string>
     <string name="input_section_title">Input</string>
@@ -361,8 +364,10 @@
     <string name="open_gesture_lab">Open Swipe to Text Lab</string>
     <string name="open_writer_trainer">Open Writer Trainer (handwriting)</string>
     <string name="open_rhotacism_trainer">Open Rhotacism Trainer (pronunciation)</string>
+    <string name="glitch_trail">Glitch trail</string>
+    <string name="fire_trail">Fire trail</string>
     <string name="gesture_trail_section_title">Gesture Trail</string>
-    <string name="gesture_trail_section_desc">Customize the visible swipe trail used while gesture typing.</string>
+    <string name="gesture_trail_section_desc">Choosing Fire or Glitch enables Swipe to Text and Gesture trail. Turn off the effect to use your regular line.</string>
     <string name="gesture_trail_toggle_label">Gesture trail</string>
     <string name="gesture_trail_toggle_desc">Show the swipe trail while gesture typing.</string>
     <string name="gesture_trail_color_placeholder">Trail color</string>
@@ -478,4 +483,20 @@
     <string name="selection_backspace_double_clear_desc">With text selected, a quick double Backspace deletes the entire selected range at once.</string>
     <string name="hide_keyboard_preview">Hide keyboard preview</string>
     <string name="show_keyboard_preview">Show keyboard preview</string>
+    <string name="video_label">Video background</string>
+    <string name="video_beast">Beast</string>
+    <string name="video_pick">Choose video</string>
+    <string name="video_stop">Off</string>
+    <string name="video_local">Local video</string>
+    <string name="video_loading">Checking video…</string>
+    <string name="video_invalid">Could not use this clip. Try a playable video up to 1080p and 100 MB.</string>
+    <string name="video_note">Beast plays Penumbra. Videos loop silently. Choosing a clip replaces your private local copy (1080p, 100 MB max). Off restores your previous background.</string>
+    <string name="theme_penumbra_key_effect_label">Penumbra Keys</string>
+    <string name="theme_penumbra_key_effect_desc">A soft white backlight blooms behind each letter you tap, then fades.</string>
+    <string name="penumbra_trail">Penumbra trail</string>
+    <string name="theme_breathing_key_effect_label">Breathing</string>
+    <string name="theme_breathing_key_effect_desc">Letters and borders glow together. Choose a color under Effect Colors.</string>
+    <string name="breath_speed">Breathing speed</string>
+    <string name="breath_value">Breathing speed: %1$d/10</string>
+    <string name="breath_color">Breathing color</string>
 </resources>

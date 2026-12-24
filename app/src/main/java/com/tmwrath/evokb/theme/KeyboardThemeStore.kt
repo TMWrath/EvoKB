@@ -25,6 +25,7 @@ object KeyboardThemeStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(listener)
     }
 
+
     fun load(context: Context): KeyboardTheme {
         val json = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_THEME_JSON, null)
@@ -101,6 +102,7 @@ object KeyboardThemeStore {
             displayName = obj.optString("displayName", KeyboardTheme.DEFAULT_NAME),
             enabled = obj.optBoolean("enabled", defaultTheme.enabled),
             keyboardBackgroundColor = parseThemeColorOrNull(obj.optString("keyboardBackgroundColor", ""))?.toOpaqueThemeColor() ?: defaultTheme.keyboardBackgroundColor,
+            keyboardVideo = obj.optString("keyboardVideo", "").takeIf { it == "beast" || it.matches(Regex("local:[a-f0-9-]{36}")) },
             keyboardBackgroundImageUri = obj.optString("keyboardBackgroundImageUri", "").takeIf { it.isNotBlank() },
             keyboardBackgroundImageBlur = obj.optInt("keyboardBackgroundImageBlur", defaultTheme.keyboardBackgroundImageBlur).coerceIn(0, 25),
             keyboardBackgroundImageScale = obj.optDouble("keyboardBackgroundImageScale", defaultTheme.keyboardBackgroundImageScale.toDouble()).toFloat().coerceIn(0.5f, 3.0f),
@@ -116,17 +118,28 @@ object KeyboardThemeStore {
             keyHintColor = parseThemeColorOrNull(obj.optString("keyHintColor", "")) ?: defaultTheme.keyHintColor,
             cursorLensColor = parseThemeColorOrNull(obj.optString("cursorLensColor", "")),
             showKeyBackgrounds = showBackgrounds,
+            breathingSpeed = obj.optInt("breathingSpeed", 5).coerceIn(1, 10),
             keyEffect = when (rawEffect) {
+                KeyboardTheme.EFFECT_BREATHING -> KeyboardTheme.EFFECT_BREATHING
                 KeyboardTheme.EFFECT_BLOOD_KEYS, KeyboardTheme.EFFECT_HORROR_KEYS -> KeyboardTheme.EFFECT_BLOOD_KEYS
                 KeyboardTheme.EFFECT_ARES_KEYS -> KeyboardTheme.EFFECT_ARES_KEYS
                 KeyboardTheme.EFFECT_SIGNAL_LOSS_KEYS -> KeyboardTheme.EFFECT_SIGNAL_LOSS_KEYS
                 KeyboardTheme.EFFECT_ENCRYPTED_KEYS -> KeyboardTheme.EFFECT_ENCRYPTED_KEYS
                 KeyboardTheme.EFFECT_RGB_KEYS -> KeyboardTheme.EFFECT_RGB_KEYS
                 KeyboardTheme.EFFECT_LIVING_KEYS -> KeyboardTheme.EFFECT_LIVING_KEYS
+                KeyboardTheme.EFFECT_PENUMBRA_KEYS -> KeyboardTheme.EFFECT_PENUMBRA_KEYS
                 else -> KeyboardTheme.EFFECT_NONE
             },
             globalKeyStyle = parsedGlobalStyle,
             perKeyStyles = perKey,
+            panelAnimations = buildMap {
+                val modes = obj.optJSONObject("panelAnimations") ?: return@buildMap
+                for (key in modes.keys()) {
+                    if (key != "global" && ThemeSection.values().none { it.panel && it.token == key }) continue
+                    val mode = modes.optString(key)
+                    if (com.tmwrath.evokb.keyboard.PanelAnimation.values().any { it.name == mode }) put(key,mode)
+                }
+            },
             // Absent in legacy payloads -> EffectColors.NONE, so old themes render with built-in
             // effect colors, unchanged. Slots are packed-ARGB ints (no hex/Color parsing needed).
             effectColors = EffectColors.fromJson(obj.optJSONObject("effectColors"))
@@ -152,6 +165,7 @@ object KeyboardThemeStore {
         put("displayName", displayName)
         put("enabled", enabled)
         keyboardBackgroundColor?.let { put("keyboardBackgroundColor", it.toOpaqueThemeColor().toThemeColorString()) }
+        keyboardVideo?.let { put("keyboardVideo", it) }
         keyboardBackgroundImageUri?.takeIf { it.isNotBlank() }?.let { put("keyboardBackgroundImageUri", it) }
         put("keyboardBackgroundImageBlur", keyboardBackgroundImageBlur)
         put("keyboardBackgroundImageScale", keyboardBackgroundImageScale.toDouble())
@@ -165,9 +179,11 @@ object KeyboardThemeStore {
         cursorLensColor?.let { put("cursorLensColor", it.toThemeColorString()) }
         put("showKeyBackgrounds", showKeyBackgrounds)
         put("keyEffect", keyEffect)
+        put("breathingSpeed", breathingSpeed.coerceIn(1, 10))
         // Only written when at least one slot is customized, so default themes gain no extra bytes.
         if (!effectColors.isEmpty) put("effectColors", effectColors.toJson())
         put("globalKeyStyle", globalKeyStyle.toJson())
+        put("panelAnimations", JSONObject(panelAnimations))
         put("perKeyStyles", JSONObject().apply {
             for ((token, style) in perKeyStyles) put(token, style.toJson())
         })

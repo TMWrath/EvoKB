@@ -130,6 +130,10 @@ class MainActivity : AppCompatActivity() {
         themeEditorController.handleFontImportResult(uri)
     }
 
+    private val videoLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) themeEditorController.importVideo(uri)
+    }
+
     private val backgroundImageLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         themeEditorController.handleBackgroundImageResult(uri)
     }
@@ -177,7 +181,7 @@ class MainActivity : AppCompatActivity() {
             configExportLauncher,
             recreateHost = { freshRestart() }
         ).also { it.bind() }
-        themeEditorController = ThemeEditorController(this, fontImportLauncher, backgroundImageLauncher).also { it.bind() }
+        themeEditorController = ThemeEditorController(this, fontImportLauncher, backgroundImageLauncher, videoLauncher).also { it.bind() }
         presetSettingsController = PresetSettingsController(this).also { it.bind() }
         configSettingsController = ConfigSettingsController(
             this,
@@ -260,6 +264,7 @@ class MainActivity : AppCompatActivity() {
             isChecked = KeyboardPrefs.isGestureTypingEnabled(this@MainActivity)
             setOnCheckedChangeListener { _, isChecked ->
                 KeyboardPrefs.setGestureTypingEnabled(this@MainActivity, isChecked)
+                themeEditorController.refreshGestureTrailUi()
             }
         }
 
@@ -1038,6 +1043,8 @@ class MainActivity : AppCompatActivity() {
         fun renderPreview(shown: Boolean) {
             previewToggle.visibility = if (isPrimary) View.VISIBLE else View.GONE
             previewContainer.visibility = if (isPrimary && shown) View.VISIBLE else View.GONE
+            findViewById<View>(R.id.layout_block_editor_title).visibility = previewContainer.visibility
+            findViewById<View>(R.id.layout_block_editor_desc).visibility = previewContainer.visibility
             previewToggle.setText(if (shown) R.string.hide_keyboard_preview else R.string.show_keyboard_preview)
         }
         renderPreview(uiPrefs.getBoolean("settings_preview_visible", true))

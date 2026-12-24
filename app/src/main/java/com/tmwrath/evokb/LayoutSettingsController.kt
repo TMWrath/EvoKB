@@ -1,5 +1,6 @@
 package com.tmwrath.evokb
 
+
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
@@ -720,6 +721,7 @@ class LayoutSettingsController(
             removeSymbolKeyWhenInToolbar = KeyboardPrefs.shouldRemoveSymbolKeyWhenInToolbar(activity)
 
             scrollableSymbolsOrientation = KeyboardPrefs.getScrollableSymbolsOrientation(activity)
+            panelAnimation = KeyboardPrefs.getPanelAnimation(activity)
             scrollableSymbolsAllSymbols = KeyboardPrefs.isScrollableSymbolsAllSymbolsEnabled(activity)
             spacebarCustomTextEnabled = KeyboardPrefs.isSpacebarTextEnabled(activity)
             spacebarCustomText = KeyboardPrefs.getSpacebarText(activity)

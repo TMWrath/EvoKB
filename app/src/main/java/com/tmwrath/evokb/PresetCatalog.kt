@@ -55,6 +55,7 @@ object PresetCatalog {
         val border: Int
     )
 
+
     fun themePresets(): List<ThemePreset> {
         fun c(hex: String): Int = Color.parseColor(hex)
         val palettes = listOf(
@@ -131,7 +132,18 @@ object PresetCatalog {
                 border = c("#FF44251A")
             )
         )
-        return palettes.map { ThemePreset(it.name, it.description, fullCoverageTheme(it)) }
+        // Gallery Forest uses one global style, including the special keys.
+        val forest = KeyboardTheme(
+            id = "forest", displayName = "Forest",
+            keyboardBackgroundColor = c("#FF0A241B"), panelRowColor = c("#FF0A241B"),
+            keyHintColor = c("#FFDCF2DD"), showKeyBackgrounds = true,
+            globalKeyStyle = KeyStyle(
+                fillColor = c("#FF183D2D"), textColor = c("#FFDCF2DD"),
+                borderColor = c("#FF44745B"), borderWidthDp = 1f
+            )
+        )
+        return palettes.map { ThemePreset(it.name, it.description, fullCoverageTheme(it)) } +
+            ThemePreset(forest.displayName, "Pine green keys with pale lettering and soft green borders.", forest)
     }
 
     private fun withAlpha(color: Int, alpha: Int): Int = (color and 0x00FFFFFF) or (alpha shl 24)

@@ -18,14 +18,26 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <TextView android:id="@+id/btn_theme_tab_basics" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/dk_tab_selected" android:textColor="@color/dk_text_primary" android:textSize="13sp" android:textStyle="bold" android:text="Globals" />
-            <TextView android:id="@+id/btn_theme_tab_style" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:background="@drawable/dk_tab_unselected" android:textColor="@color/dk_text_secondary" android:textSize="13sp" android:textStyle="bold" android:text="Key Style" />
+            <TextView android:id="@+id/btn_theme_tab_basics" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/dk_tab_selected" android:textColor="@color/dk_text_primary" android:textSize="13sp" android:textStyle="bold" android:text="Main Keyboard" />
+            <TextView android:id="@+id/btn_theme_tab_rows" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:background="@drawable/dk_tab_unselected" android:textColor="@color/dk_text_secondary" android:textSize="13sp" android:textStyle="bold" android:text="Rows" />
             <TextView android:id="@+id/btn_theme_tab_panels" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:background="@drawable/dk_tab_unselected" android:textColor="@color/dk_text_secondary" android:textSize="13sp" android:textStyle="bold" android:text="@string/theme_panels_section_title" />
-            <TextView android:id="@+id/btn_theme_tab_trail" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:background="@drawable/dk_tab_unselected" android:textColor="@color/dk_text_secondary" android:textSize="13sp" android:textStyle="bold" android:text="Trail" />
+        </LinearLayout>
+    </HorizontalScrollView>
+    <HorizontalScrollView android:id="@+id/theme_main_sections" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="10dp" android:scrollbars="none">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:id="@+id/btn_theme_main_colors" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/dk_tab_selected" android:textColor="@color/dk_text_primary" android:textSize="13sp" android:textStyle="bold" android:text="General" />
+            <TextView android:id="@+id/btn_theme_tab_style" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:background="@drawable/dk_tab_unselected" android:textColor="@color/dk_text_secondary" android:textSize="13sp" android:textStyle="bold" android:text="Key Style" />
+            <TextView android:id="@+id/btn_theme_tab_trail" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:background="@drawable/dk_tab_unselected" android:textColor="@color/dk_text_secondary" android:textSize="13sp" android:textStyle="bold" android:text="Swipe Trail" />
             <TextView android:id="@+id/btn_theme_tab_effects" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:background="@drawable/dk_tab_unselected" android:textColor="@color/dk_text_secondary" android:textSize="13sp" android:textStyle="bold" android:text="Effects" />
         </LinearLayout>
     </HorizontalScrollView>
-
+    <HorizontalScrollView android:id="@+id/theme_scope_scroll" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="10dp" android:scrollbars="none" android:visibility="gone">
+        <LinearLayout android:id="@+id/theme_scope_tabs" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" />
+    </HorizontalScrollView>
+    <LinearLayout android:id="@+id/theme_scope_content" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="14dp" android:visibility="gone" android:orientation="vertical" />
 
         <LinearLayout
             android:id="@+id/theme_tab_basics_content"
@@ -141,6 +153,22 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="@string/theme_readjust_background_image" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp" android:textStyle="bold" android:text="@string/video_label" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:layout_marginTop="6dp">
+                    <Button android:id="@+id/btn_beast_video" android:layout_width="0dp"
+                        android:layout_height="wrap_content" android:layout_weight="1"
+                        android:layout_marginEnd="4dp" android:text="@string/video_beast" />
+                    <Button android:id="@+id/btn_pick_video" android:layout_width="0dp"
+                        android:layout_height="wrap_content" android:layout_weight="1.3"
+                        android:layout_marginEnd="4dp" android:text="@string/video_pick" />
+                    <Button android:id="@+id/btn_stop_video" android:layout_width="0dp"
+                        android:layout_height="wrap_content" android:layout_weight="0.8"
+                        android:layout_marginEnd="4dp" android:text="@string/video_stop" />
+                </LinearLayout>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="12sp" android:text="@string/video_note" />
             </LinearLayout>
 
             <!-- Cursor Lens card: linked lens tuning controls stay together -->
@@ -813,8 +841,41 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/sw_fire_trail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="52dp"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner"
+                android:text="@string/fire_trail"
+                android:textColor="@color/dk_text_primary" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/sw_glitch_trail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="52dp"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner"
+                android:text="@string/glitch_trail"
+                android:textColor="@color/dk_text_primary" />
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/sw_penumbra_trail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="52dp"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner"
+                android:text="@string/penumbra_trail"
+                android:textColor="@color/dk_text_primary" />
+
             <!-- Gesture trail color card -->
             <LinearLayout
+                android:id="@+id/trail_color_card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -913,6 +974,7 @@
             android:orientation="vertical">
 
         <TextView
+            android:id="@+id/theme_key_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
@@ -922,6 +984,7 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/theme_key_help"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
@@ -2029,259 +2092,6 @@
              appear in the live preview, so they can't be tap-selected like bars and rows —
              all panel theming lives here as always-visible controls. -->
         <LinearLayout
-            android:id="@+id/theme_tab_panels_content"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/theme_panels_section_title"
-                android:textColor="@color/dk_text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/theme_panels_section_desc"
-                android:textColor="@color/dk_text_secondary"
-                android:textSize="13sp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:orientation="vertical"
-                android:padding="12dp"
-                android:background="@drawable/dk_card_inner">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/theme_panel_background_fill_label"
-                        android:textColor="@color/dk_text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tv_theme_panel_background_value"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="4dp"
-                        android:text="@string/theme_color_default"
-                        android:textColor="@color/dk_text_primary"
-                        android:textSize="13sp" />
-
-                    <Button
-                        android:id="@+id/btn_pick_panel_background"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/theme_pick_color" />
-
-                    <Button
-                        android:id="@+id/btn_clear_panel_background"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="@string/color_picker_clear" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/theme_panel_button_fill_label"
-                        android:textColor="@color/dk_text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tv_theme_panel_button_fill_value"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="4dp"
-                        android:text="@string/theme_color_default"
-                        android:textColor="@color/dk_text_primary"
-                        android:textSize="13sp" />
-
-                    <Button
-                        android:id="@+id/btn_pick_panel_button_fill"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/theme_pick_color" />
-
-                    <Button
-                        android:id="@+id/btn_clear_panel_button_fill"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="@string/color_picker_clear" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/theme_panel_button_pressed_label"
-                        android:textColor="@color/dk_text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tv_theme_panel_button_pressed_value"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="4dp"
-                        android:text="@string/theme_color_default"
-                        android:textColor="@color/dk_text_primary"
-                        android:textSize="13sp" />
-
-                    <Button
-                        android:id="@+id/btn_pick_panel_button_pressed"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/theme_pick_color" />
-
-                    <Button
-                        android:id="@+id/btn_clear_panel_button_pressed"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="@string/color_picker_clear" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/theme_panel_text_color_label"
-                        android:textColor="@color/dk_text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tv_theme_panel_text_color_value"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="4dp"
-                        android:text="@string/theme_color_default"
-                        android:textColor="@color/dk_text_primary"
-                        android:textSize="13sp" />
-
-                    <Button
-                        android:id="@+id/btn_pick_panel_text_color"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/theme_pick_color" />
-
-                    <Button
-                        android:id="@+id/btn_clear_panel_text_color"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="@string/color_picker_clear" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/theme_panel_border_color_label"
-                        android:textColor="@color/dk_text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tv_theme_panel_border_color_value"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="4dp"
-                        android:text="@string/theme_color_default"
-                        android:textColor="@color/dk_text_primary"
-                        android:textSize="13sp" />
-
-                    <Button
-                        android:id="@+id/btn_pick_panel_border_color"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/theme_pick_color" />
-
-                    <Button
-                        android:id="@+id/btn_clear_panel_border_color"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="@string/color_picker_clear" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/tv_theme_panel_border_width_value"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/theme_panel_border_width_zero"
-                    android:textColor="@color/dk_text_primary"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-                <SeekBar
-                    android:id="@+id/seek_theme_panel_border_width"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
             android:id="@+id/theme_tab_effects_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -2586,6 +2396,88 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
                 </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:background="@drawable/dk_card_inner">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:id="@+id/penumbra_row" android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/theme_penumbra_key_effect_label"
+                            android:textColor="@color/dk_text_primary"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="@string/theme_penumbra_key_effect_desc"
+                            android:textColor="@color/dk_text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/sw_theme_penumbra_key_effect"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:id="@+id/breathing_row" android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/theme_breathing_key_effect_label"
+                            android:textColor="@color/dk_text_primary"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="@string/theme_breathing_key_effect_desc"
+                            android:textColor="@color/dk_text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/sw_theme_breathing_key_effect"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+                <TextView android:id="@+id/breathing_label" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:textSize="13sp"
+                    android:textColor="@color/dk_text_primary" android:layout_marginTop="8dp" />
+                <SeekBar android:id="@+id/breathing_speed" android:layout_width="match_parent"
+                    android:layout_height="48dp" android:max="9" android:contentDescription="@string/breath_speed" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"

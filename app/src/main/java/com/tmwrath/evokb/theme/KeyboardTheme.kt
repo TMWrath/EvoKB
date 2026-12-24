@@ -42,6 +42,7 @@ data class KeyboardTheme(
     val displayName: String = DEFAULT_NAME,
     val enabled: Boolean = true,
     val keyboardBackgroundColor: Int? = Color.WHITE,
+    val keyboardVideo: String? = null,
     val keyboardBackgroundImageUri: String? = null,
     val keyboardBackgroundImageBlur: Int = 0,
     val keyboardBackgroundImageScale: Float = 1.0f,
@@ -73,7 +74,9 @@ data class KeyboardTheme(
     // Rows, bars and panels have no background fill by default — they inherit
     // keyboardBackgroundColor (see KeyboardView.firstOpaqueOr). Set an individual
     // *_background fill to override one of them.
-    val perKeyStyles: Map<String, KeyStyle> = emptyMap()
+    val perKeyStyles: Map<String, KeyStyle> = emptyMap(),
+    val panelAnimations: Map<String, String> = emptyMap(),
+    val breathingSpeed: Int = 5
 ) {
     fun styleFor(token: String): KeyStyle = perKeyStyles[token]?.mergedWith(globalKeyStyle) ?: globalKeyStyle
 
@@ -86,8 +89,10 @@ data class KeyboardTheme(
         const val EFFECT_ARES_KEYS = "ares_keys"
         const val EFFECT_SIGNAL_LOSS_KEYS = "signal_loss_keys"
         const val EFFECT_ENCRYPTED_KEYS = "encrypted_keys"
+        const val EFFECT_BREATHING = "breathing"
         const val EFFECT_RGB_KEYS = "rgb_keys"
         const val EFFECT_LIVING_KEYS = "living_keys"
+        const val EFFECT_PENUMBRA_KEYS = "penumbra_keys"
         const val EFFECT_KEY_CAPS = "key_caps"
 
         fun default(): KeyboardTheme = KeyboardTheme()

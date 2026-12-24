@@ -1,5 +1,7 @@
 package com.tmwrath.evokb
 
+import com.tmwrath.evokb.keyboard.PanelAnimation
+
 import android.content.Context
 import android.content.SharedPreferences
 import org.json.JSONArray
@@ -7,6 +9,15 @@ import org.json.JSONObject
 import kotlin.math.roundToInt
 
 object KeyboardPrefs {
+    private const val KEY_PANEL_ANIMATION = "panel_animation"
+    internal fun getPanelAnimation(context: Context) = PanelAnimation.parse(
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PANEL_ANIMATION, null))
+
+    internal fun setPanelAnimation(context: Context, mode: PanelAnimation) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(KEY_PANEL_ANIMATION, mode.name).apply()
+    }
+
     private const val PREFS = "driftkey_keyboard_prefs"
     private const val KEY_HEIGHT_DP = "keyboard_height_dp"
     private const val KEY_HEIGHT_PERCENT = "keyboard_height_percent" // legacy migration key
@@ -664,6 +675,28 @@ object KeyboardPrefs {
             .putBoolean(KEY_BOARD_SYMBOL_GESTURES_ENABLED, enabled)
             .apply()
     }
+
+    fun penumbraTrail(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        .getBoolean("gesture_penumbra_trail", false)
+
+    fun setPenumbraTrail(context: Context, enabled: Boolean) = setTrail(context, "gesture_penumbra_trail", enabled)
+    fun setGlitchTrail(context: Context, enabled: Boolean) = setTrail(context, "gesture_glitch_trail", enabled)
+    fun setFireTrail(context: Context, enabled: Boolean) = setTrail(context, "gesture_fire_trail", enabled)
+
+    private fun setTrail(context: Context, key: String, enabled: Boolean) {
+        val edit = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        if (enabled) {
+            edit.putBoolean("gesture_penumbra_trail", false)
+                .putBoolean("gesture_fire_trail", false)
+                .putBoolean("gesture_glitch_trail", false)
+        }
+        edit.putBoolean(key, enabled).apply()
+    }
+
+    fun glitchTrail(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        .getBoolean("gesture_glitch_trail", false)
+    fun fireTrail(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        .getBoolean("gesture_fire_trail", false)
 
     fun isGestureTrailEnabled(context: Context): Boolean {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -1625,6 +1658,9 @@ object KeyboardPrefs {
             .putString(KEY_SCROLLING_TEXT_ROW_BG_COLOR, DEFAULT_SCROLLING_TEXT_ROW_BG_COLOR)
             .putString(KEY_SCROLLING_TEXT_ROW_EFFECT, SCROLL_EFFECT_PLAIN)
             .putBoolean(KEY_SCROLLING_TEXT_ROW_CONTINUOUS, DEFAULT_SCROLLING_TEXT_ROW_CONTINUOUS)
+            .putBoolean("gesture_glitch_trail", false)
+            .putBoolean("gesture_penumbra_trail", false)
+            .putBoolean("gesture_fire_trail", false)
             .putBoolean(KEY_GESTURE_TRAIL_ENABLED, DEFAULT_GESTURE_TRAIL_ENABLED)
             .putString(KEY_GESTURE_TRAIL_COLOR, DEFAULT_GESTURE_TRAIL_COLOR)
             .putInt(KEY_GESTURE_TRAIL_SIZE_DP, DEFAULT_GESTURE_TRAIL_SIZE_DP)
@@ -1639,6 +1675,7 @@ object KeyboardPrefs {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putInt(KEY_HEIGHT_DP, RESET_LAYOUT_HEIGHT_DP)
+            .remove(KEY_PANEL_ANIMATION)
             .putInt(KEY_KEY_HEIGHT_DP, RESET_LAYOUT_KEY_HEIGHT_DP)
             .putInt(KEY_KEY_TEXT_SIZE_SP, RESET_LAYOUT_KEY_TEXT_SIZE_SP)
             .putInt(KEY_ROW_GAP_DP, RESET_LAYOUT_ROW_GAP_DP)
@@ -1754,7 +1791,7 @@ object KeyboardPrefs {
         KEY_DOUBLE_TAP_DELETE_WORD_ENABLED, KEY_DOUBLE_TAP_DELETE_SENSITIVITY_MS,
         KEY_SELECTION_BACKSPACE_ENABLED, KEY_SELECTION_BACKSPACE_DOUBLE_CLEAR_ENABLED,
         KEY_GESTURE_TYPING_ENABLED, KEY_GESTURE_AUTO_TRAIN_ENABLED, KEY_CUSTOM_BOARD_GESTURES_ENABLED,
-        KEY_BOARD_SYMBOL_GESTURES_ENABLED, KEY_GESTURE_TRAIL_ENABLED, KEY_GESTURE_TRAIL_COLOR,
+        KEY_BOARD_SYMBOL_GESTURES_ENABLED, "gesture_fire_trail", "gesture_glitch_trail", "gesture_penumbra_trail", KEY_GESTURE_TRAIL_ENABLED, KEY_GESTURE_TRAIL_COLOR,
         KEY_GESTURE_TRAIL_COLOR_PRESET, KEY_GESTURE_TRAIL_SIZE_DP, KEY_GESTURE_TRAIL_OPACITY,
         KEY_CURSOR_LENS_ENABLED, KEY_CURSOR_LENS_TEXT_SIZE_SP, KEY_CURSOR_LENS_TOP_OFFSET_DP,
         KEY_CURSOR_DRAG_STEP_DP, KEY_SPACEBAR_CURSOR_LENS_SECTION_ENABLED, KEY_SPACEBAR_MIC_SECTION_ENABLED,
@@ -1860,6 +1897,7 @@ object KeyboardPrefs {
     }
 
     fun exportLayoutJson(context: Context): JSONObject = JSONObject().apply {
+        put("panelAnimation", getPanelAnimation(context).name)
         put("keyboardHeightDp", getHeightDp(context))
         put("keyHeightDp", getKeyHeightDp(context))
         put("keyTextSizeSp", getKeyTextSizeSp(context))
@@ -1927,6 +1965,9 @@ object KeyboardPrefs {
         put("gestureAutoTrainEnabled", isGestureAutoTrainEnabled(context))
         put("customBoardGesturesEnabled", areCustomBoardGesturesEnabled(context))
         put("boardSymbolGesturesEnabled", areBoardSymbolGesturesEnabled(context))
+        put("glitchTrail", glitchTrail(context))
+        put("penumbraTrail", penumbraTrail(context))
+        put("fireTrail", fireTrail(context))
         put("gestureTrailEnabled", isGestureTrailEnabled(context))
         put("gestureTrailColor", getGestureTrailColor(context).toThemeColorString())
         put("gestureTrailSizeDp", getGestureTrailSizeDp(context))
@@ -1950,7 +1991,26 @@ object KeyboardPrefs {
         put("actionBarPages", actionBarPagesToJson(getActionBarPages(context)))
     }
 
+    internal fun importVisuals(context: Context, obj: JSONObject) {
+        obj.optString("scrollingTextRowTextColor", "").takeIf { it.isNotBlank() }?.let { setScrollingTextRowTextColor(context, it) }
+        obj.optString("scrollingTextRowBackgroundColor", "").takeIf { it.isNotBlank() }?.let { setScrollingTextRowBackgroundColor(context, it) }
+        obj.optString("scrollingTextRowEffect", "").takeIf { it.isNotBlank() }?.let { setScrollingTextRowEffect(context, it) }
+        setGlitchTrail(context, obj.optBoolean("glitchTrail", false))
+        setPenumbraTrail(context, obj.optBoolean("penumbraTrail", false))
+        setFireTrail(context, obj.optBoolean("fireTrail", false))
+        setGestureTrailEnabled(context, obj.optBoolean("gestureTrailEnabled", isGestureTrailEnabled(context)))
+        obj.optString("gestureTrailColor", "").takeIf { it.isNotBlank() }?.let {
+            parseThemeColor(it)?.let { color -> setGestureTrailColor(context, color) }
+        }
+        setGestureTrailSizeDp(context, obj.optInt("gestureTrailSizeDp", getGestureTrailSizeDp(context)))
+        setGestureTrailOpacity(context, obj.optInt("gestureTrailOpacity", getGestureTrailOpacity(context)))
+        setRgbEffectSpeed(context, obj.optInt("rgbEffectSpeed", getRgbEffectSpeed(context)))
+        setEffectAnimationMode(context, obj.optString("effectAnimationMode", getEffectAnimationMode(context)))
+    }
+
     fun importLayoutJson(context: Context, obj: JSONObject) {
+        if (obj.has("panelAnimation")) setPanelAnimation(context, PanelAnimation.parse(obj.optString("panelAnimation")))
+        importVisuals(context, obj)
         setHeightDp(context, obj.optInt("keyboardHeightDp", getHeightDp(context)))
         setKeyHeightDp(context, obj.optInt("keyHeightDp", getKeyHeightDp(context)))
         setKeyTextSizeSp(context, obj.optInt("keyTextSizeSp", getKeyTextSizeSp(context)))
@@ -1975,9 +2035,7 @@ object KeyboardPrefs {
         obj.optString("scrollingTextRowText", "").takeIf { it.isNotBlank() }?.let { setScrollingTextRowText(context, it) }
         setScrollingTextRowSpeed(context, obj.optInt("scrollingTextRowSpeed", getScrollingTextRowSpeed(context)))
         setScrollingTextRowTextSize(context, obj.optInt("scrollingTextRowTextSize", getScrollingTextRowTextSize(context)))
-        obj.optString("scrollingTextRowTextColor", "").takeIf { it.isNotBlank() }?.let { setScrollingTextRowTextColor(context, it) }
-        obj.optString("scrollingTextRowBackgroundColor", "").takeIf { it.isNotBlank() }?.let { setScrollingTextRowBackgroundColor(context, it) }
-        obj.optString("scrollingTextRowEffect", "").takeIf { it.isNotBlank() }?.let { setScrollingTextRowEffect(context, it) }
+
         setScrollingTextRowContinuous(context, obj.optBoolean("scrollingTextRowContinuous", isScrollingTextRowContinuous(context)))
         setSpacebarTextEnabled(context, obj.optBoolean("spacebarTextEnabled", isSpacebarTextEnabled(context)))
         obj.optString("spacebarText", "").takeIf { it.isNotBlank() }?.let { setSpacebarText(context, it) }
@@ -2020,16 +2078,10 @@ object KeyboardPrefs {
         setGestureAutoTrainEnabled(context, obj.optBoolean("gestureAutoTrainEnabled", isGestureAutoTrainEnabled(context)))
         setCustomBoardGesturesEnabled(context, obj.optBoolean("customBoardGesturesEnabled", areCustomBoardGesturesEnabled(context)))
         setBoardSymbolGesturesEnabled(context, obj.optBoolean("boardSymbolGesturesEnabled", areBoardSymbolGesturesEnabled(context)))
-        setGestureTrailEnabled(context, obj.optBoolean("gestureTrailEnabled", isGestureTrailEnabled(context)))
-        obj.optString("gestureTrailColor", "").takeIf { it.isNotBlank() }?.let {
-            parseThemeColor(it)?.let { color -> setGestureTrailColor(context, color) }
-        }
-        setGestureTrailSizeDp(context, obj.optInt("gestureTrailSizeDp", getGestureTrailSizeDp(context)))
-        setGestureTrailOpacity(context, obj.optInt("gestureTrailOpacity", getGestureTrailOpacity(context)))
+
         obj.optString("enterLongPressBehavior", "").takeIf { it.isNotBlank() }?.let { setEnterLongPressBehavior(context, it) }
         obj.optString("enterPressBehavior", "").takeIf { it.isNotBlank() }?.let { setEnterPressBehavior(context, it) }
-        setRgbEffectSpeed(context, obj.optInt("rgbEffectSpeed", getRgbEffectSpeed(context)))
-        setEffectAnimationMode(context, obj.optString("effectAnimationMode", getEffectAnimationMode(context)))
+
         setLongPressDelayMs(context, obj.optInt("longPressDelayMs", getLongPressDelayMs(context)))
         setWriterCommitDelayMs(context, obj.optInt("writerCommitDelayMs", getWriterCommitDelayMs(context)))
 

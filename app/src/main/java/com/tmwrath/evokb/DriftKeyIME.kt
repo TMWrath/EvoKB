@@ -715,6 +715,8 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
     }
 
     override fun onCreate() {
+        @Suppress("DEPRECATION")
+        enableHardwareAcceleration()
         super.onCreate()
         AccessibilityContextStore.onChanged = {
             mainHandler.post { updateSideDockContextText() }
@@ -762,6 +764,7 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
     }
 
     override fun onDestroy() {
+        if (::keyboardView.isInitialized) keyboardView.videoAllowed = false
         AccessibilityContextStore.onChanged = null
         dismissComposers()
         hideCursorLensPopup()
@@ -782,6 +785,7 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
     }
 
     override fun onCreateInputView(): View {
+        if (::keyboardView.isInitialized) keyboardView.videoAllowed = false
         keyboardView = KeyboardView(this).apply {
             keyListener = this@DriftKeyIME
             toolbarListener = this@DriftKeyIME
@@ -824,6 +828,7 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
             removeSymbolKeyWhenInToolbar = KeyboardPrefs.shouldRemoveSymbolKeyWhenInToolbar(this@DriftKeyIME)
 
             scrollableSymbolsOrientation = KeyboardPrefs.getScrollableSymbolsOrientation(this@DriftKeyIME)
+            panelAnimation = KeyboardPrefs.getPanelAnimation(this@DriftKeyIME)
             scrollableSymbolsAllSymbols = KeyboardPrefs.isScrollableSymbolsAllSymbolsEnabled(this@DriftKeyIME)
             holdDeleteEnabled = KeyboardPrefs.isHoldDeleteEnabled(this@DriftKeyIME)
             longPressDelayMs = KeyboardPrefs.getLongPressDelayMs(this@DriftKeyIME).toLong()
@@ -859,6 +864,9 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
             gestureTypingEnabled = KeyboardPrefs.isGestureTypingEnabled(this@DriftKeyIME)
             boardSymbolGesturesEnabled = KeyboardPrefs.areBoardSymbolGesturesEnabled(this@DriftKeyIME)
             gestureTrailEnabled = KeyboardPrefs.isGestureTrailEnabled(this@DriftKeyIME)
+            fireTrail = KeyboardPrefs.fireTrail(this@DriftKeyIME)
+            glitchTrail = KeyboardPrefs.glitchTrail(this@DriftKeyIME)
+            penumbraTrail = KeyboardPrefs.penumbraTrail(this@DriftKeyIME)
             gestureTrailColor = KeyboardPrefs.getGestureTrailColor(this@DriftKeyIME)
             gestureTrailSizeDp = KeyboardPrefs.getGestureTrailSizeDp(this@DriftKeyIME)
             gestureTrailOpacity = KeyboardPrefs.getGestureTrailOpacity(this@DriftKeyIME)
@@ -893,7 +901,9 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
                 topMargin = dp(6)
                 bottomMargin = dp(6)
             })
-            addView(keyboardView, LinearLayout.LayoutParams(
+            addView(com.tmwrath.evokb.keyboard.VideoHost(this@DriftKeyIME).apply {
+                addView(keyboardView, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            }, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ))
@@ -999,10 +1009,11 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
 
         // Let KeyboardView consume the full remaining panel height in dock mode. In
         // standard mode restore the historical wrap-content measurement exactly.
-        (keyboardView.layoutParams as? LinearLayout.LayoutParams)?.let { params ->
+        val videoHost = keyboardView.parent as? com.tmwrath.evokb.keyboard.VideoHost
+        (videoHost?.layoutParams as? LinearLayout.LayoutParams)?.let { params ->
             params.height = if (host.dockActive) 0 else LinearLayout.LayoutParams.WRAP_CONTENT
             params.weight = if (host.dockActive) 1f else 0f
-            keyboardView.layoutParams = params
+            videoHost.layoutParams = params
         }
         updateMirrorInputVisibility()
         updateSideDockCompanionIdentity()
@@ -1126,8 +1137,13 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
+        if (::keyboardView.isInitialized) keyboardView.cancelPanelMotion()
         super.onStartInputView(info, restarting)
-        if (!restarting && ::keyboardView.isInitialized) keyboardView.dismissEmojiSearch()
+        if (::keyboardView.isInitialized) keyboardView.videoAllowed = true
+        if (!restarting && ::keyboardView.isInitialized) {
+            keyboardView.clearTrailEffects()
+            keyboardView.dismissEmojiSearch()
+        }
         clearSuggestionSession()
         suggestionViewActive = true
         selectionStart = info?.initialSelStart ?: -1
@@ -1380,6 +1396,7 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
             keyboardView.removeSymbolKeyWhenInToolbar = KeyboardPrefs.shouldRemoveSymbolKeyWhenInToolbar(this)
 
             keyboardView.scrollableSymbolsOrientation = KeyboardPrefs.getScrollableSymbolsOrientation(this)
+            keyboardView.panelAnimation = KeyboardPrefs.getPanelAnimation(this)
             keyboardView.scrollableSymbolsAllSymbols = KeyboardPrefs.isScrollableSymbolsAllSymbolsEnabled(this)
             keyboardView.holdDeleteEnabled = KeyboardPrefs.isHoldDeleteEnabled(this)
             keyboardView.longPressDelayMs = KeyboardPrefs.getLongPressDelayMs(this).toLong()
@@ -1416,6 +1433,9 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
             keyboardView.gestureTypingEnabled = KeyboardPrefs.isGestureTypingEnabled(this)
             keyboardView.boardSymbolGesturesEnabled = KeyboardPrefs.areBoardSymbolGesturesEnabled(this)
             keyboardView.gestureTrailEnabled = KeyboardPrefs.isGestureTrailEnabled(this)
+            keyboardView.fireTrail = KeyboardPrefs.fireTrail(this)
+            keyboardView.glitchTrail = KeyboardPrefs.glitchTrail(this)
+            keyboardView.penumbraTrail = KeyboardPrefs.penumbraTrail(this)
             keyboardView.gestureTrailColor = KeyboardPrefs.getGestureTrailColor(this)
             keyboardView.suggestionBarEnabled = KeyboardPrefs.isSuggestionBarEnabled(this)
             keyboardView.suggestionBarAlwaysShown = true
@@ -1433,6 +1453,7 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
 
     override fun onWindowShown() {
         super.onWindowShown()
+        if (::keyboardView.isInitialized) keyboardView.videoAllowed = true
         // Watch the clipboard for real-time updates only while the keyboard is visible.
         runCatching {
             clipboardManager?.addPrimaryClipChangedListener(clipboardChangedListener)
@@ -1442,6 +1463,8 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
     }
 
     override fun onWindowHidden() {
+        if (::keyboardView.isInitialized) keyboardView.cancelPanelMotion()
+        if (::keyboardView.isInitialized) keyboardView.videoAllowed = false
         // Stop monitoring the clipboard when the keyboard is hidden — no background watching.
         runCatching {
             clipboardManager?.removePrimaryClipChangedListener(clipboardChangedListener)
@@ -1452,6 +1475,7 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
+        if (::keyboardView.isInitialized) keyboardView.videoAllowed = false
         suggestionViewActive = false
         clearSuggestionSession()
         speechEngine?.cancel()
@@ -1463,6 +1487,7 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
         // Always return to the main letters page when the keyboard closes/hides.
         if (::keyboardView.isInitialized) {
             keyboardView.resetToLetters()
+            keyboardView.cancelPanelMotion()
         }
         super.onFinishInputView(finishingInput)
     }

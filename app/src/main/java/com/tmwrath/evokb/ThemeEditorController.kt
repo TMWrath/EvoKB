@@ -1,5 +1,8 @@
 package com.tmwrath.evokb
 
+import com.tmwrath.evokb.theme.ThemeSection
+import com.tmwrath.evokb.keyboard.PanelAnimation
+import com.tmwrath.evokb.theme.splitPanels
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
@@ -42,7 +45,8 @@ import kotlin.math.roundToInt
 class ThemeEditorController(
     private val activity: AppCompatActivity,
     private val fontImportLauncher: ActivityResultLauncher<Array<String>>,
-    private val backgroundImageLauncher: ActivityResultLauncher<Array<String>>
+    private val backgroundImageLauncher: ActivityResultLauncher<Array<String>>,
+    private val videoLauncher: ActivityResultLauncher<Array<String>>
 ) : android.content.ContextWrapper(activity) {
 
     @Suppress("UNCHECKED_CAST")
@@ -57,6 +61,61 @@ class ThemeEditorController(
         runCatching { Typeface.createFromAsset(activity.assets, "fonts/evokb_symbols_regular.ttf") }
             .getOrElse { evokbSymbolsTypeface }
     }
+    private var videoRequest = 0
+
+    private fun selectVideo(source: String?) {
+        videoRequest++
+        theme = theme.copy(enabled = true, keyboardVideo = source)
+        saveThemeAndRefresh()
+        refreshKeyboardBackgroundValue()
+    }
+
+    fun importVideo(uri: Uri) {
+        val request = ++videoRequest
+        val before = theme
+        Toast.makeText(activity, R.string.video_loading, Toast.LENGTH_SHORT).show()
+        kotlin.concurrent.thread(name = "EvoKB clip import") {
+            val tmp = runCatching {
+                require(uri.scheme == "content")
+                val file = java.io.File.createTempFile("clip", ".tmp", noBackupFilesDir)
+                try {
+                    contentResolver.openInputStream(uri)!!.use { input ->
+                        file.outputStream().use { out ->
+                            val buffer = ByteArray(65536)
+                            var total = 0L
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                total += count
+                                require(total <= 100L * 1024 * 1024)
+                                out.write(buffer, 0, count)
+                            }
+                        }
+                    }
+                    val retriever = android.media.MediaMetadataRetriever()
+                    try {
+                        retriever.setDataSource(file.path)
+                        val w = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)!!.toLong()
+                        val h = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)!!.toLong()
+                        require(w > 0 && h > 0 && w * h <= 1920L * 1080)
+                        requireNotNull(retriever.getFrameAtTime(0)).recycle()
+                    } finally { retriever.release() }
+                    file
+                } catch (ex: Throwable) { file.delete(); throw ex }
+            }.getOrNull()
+            activity.runOnUiThread {
+                if (activity.isDestroyed || activity.isFinishing || request != videoRequest || before != theme) {
+                    tmp?.delete()
+                } else if (tmp != null && tmp.renameTo(java.io.File(noBackupFilesDir, "background.mp4"))) {
+                    selectVideo("local:" + java.util.UUID.randomUUID())
+                } else {
+                    tmp?.delete()
+                    Toast.makeText(activity, R.string.video_invalid, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
     fun handleBackgroundImageResult(uri: Uri?) {
         uri ?: return
         if (theme.adaptiveColorsEnabled) {
@@ -66,6 +125,7 @@ class ThemeEditorController(
         runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
         val draft = theme.copy(
             enabled = true,
+            keyboardVideo = null,
             keyboardBackgroundImageUri = uri.toString(),
             keyboardBackgroundImageScale = 1.0f,
             keyboardBackgroundImageOffsetX = 0.5f,
@@ -284,13 +344,6 @@ class ThemeEditorController(
     private lateinit var keyboardBackgroundValue: TextView
     private lateinit var keyHintColorValue: TextView
     private lateinit var cursorLensColorValue: TextView
-    private lateinit var panelBackgroundValue: TextView
-    private lateinit var panelButtonFillValue: TextView
-    private lateinit var panelButtonPressedValue: TextView
-    private lateinit var panelTextColorValue: TextView
-    private lateinit var panelBorderColorValue: TextView
-    private lateinit var panelBorderWidthSeek: SeekBar
-    private lateinit var panelBorderWidthValue: TextView
     private lateinit var allKeyFillValue: TextView
     private lateinit var allKeyBorderValue: TextView
     private lateinit var allKeyBorderWidthSeek: SeekBar
@@ -342,6 +395,9 @@ class ThemeEditorController(
     private lateinit var rgbSpeedValue: TextView
     private lateinit var rgbSpeedDesc: TextView
     private lateinit var livingKeyEffectSwitch: SwitchCompat
+    private lateinit var breathingSwitch: SwitchCompat
+    private lateinit var breathingSpeed: SeekBar
+    private lateinit var penumbraKeyEffectSwitch: SwitchCompat
     private lateinit var keyCaps3dSwitch: SwitchCompat
     private lateinit var boldSwitch: SwitchCompat
     private lateinit var italicSwitch: SwitchCompat
@@ -359,13 +415,6 @@ class ThemeEditorController(
         keyboardBackgroundValue = findViewById(R.id.tv_theme_keyboard_background_value)
         keyHintColorValue = findViewById(R.id.tv_theme_key_hint_color_value)
         cursorLensColorValue = findViewById(R.id.tv_theme_cursor_lens_color_value)
-        panelBackgroundValue = findViewById(R.id.tv_theme_panel_background_value)
-        panelButtonFillValue = findViewById(R.id.tv_theme_panel_button_fill_value)
-        panelButtonPressedValue = findViewById(R.id.tv_theme_panel_button_pressed_value)
-        panelTextColorValue = findViewById(R.id.tv_theme_panel_text_color_value)
-        panelBorderColorValue = findViewById(R.id.tv_theme_panel_border_color_value)
-        panelBorderWidthSeek = findViewById(R.id.seek_theme_panel_border_width)
-        panelBorderWidthValue = findViewById(R.id.tv_theme_panel_border_width_value)
         allKeyFillValue = findViewById(R.id.tv_theme_all_key_fill_value)
         allKeyBorderValue = findViewById(R.id.tv_theme_all_key_border_value)
         allKeyBorderWidthSeek = findViewById(R.id.seek_theme_all_key_border_width)
@@ -417,13 +466,15 @@ class ThemeEditorController(
         rgbSpeedValue = findViewById(R.id.tv_theme_rgb_speed_value)
         rgbSpeedDesc = findViewById(R.id.tv_theme_rgb_speed_desc)
         livingKeyEffectSwitch = findViewById(R.id.sw_theme_living_key_effect)
+        breathingSwitch = findViewById(R.id.sw_theme_breathing_key_effect)
+        breathingSpeed = findViewById(R.id.breathing_speed)
+        penumbraKeyEffectSwitch = findViewById(R.id.sw_theme_penumbra_key_effect)
         keyCaps3dSwitch = findViewById(R.id.sw_theme_key_caps_3d)
         boldSwitch = findViewById(R.id.sw_theme_bold)
         italicSwitch = findViewById(R.id.sw_theme_italic)
 
         borderSeek.max = 8
         allKeyBorderWidthSeek.max = 8
-        panelBorderWidthSeek.max = 8
         fontSizeSeek.max = 30 // 0 = default, 1..30 -> 10sp..39sp
         letterSpacingSeek.max = 51 // 0 = default, 1..51 -> -0.10em..+0.40em
         spacebarTextSizeSeek.max = KeyboardPrefs.MAX_SPACEBAR_TEXT_SIZE_SP - KeyboardPrefs.MIN_SPACEBAR_TEXT_SIZE_SP
@@ -431,7 +482,7 @@ class ThemeEditorController(
         setupGestureTrailUi()
         setupThemeSectionTabs()
 
-        theme = KeyboardThemeStore.load(this)
+        theme = KeyboardThemeStore.load(this).splitPanels()
         spacebarTextSwitch.isChecked = KeyboardPrefs.isSpacebarTextEnabled(this)
         spacebarTextInput.setText(KeyboardPrefs.getSpacebarText(this))
         refreshSpacebarTextSizeControl()
@@ -444,6 +495,8 @@ class ThemeEditorController(
         rgbKeyEffectSwitch.isChecked = theme.keyEffect == KeyboardTheme.EFFECT_RGB_KEYS
         refreshRgbSpeedUi()
         livingKeyEffectSwitch.isChecked = theme.keyEffect == KeyboardTheme.EFFECT_LIVING_KEYS
+        penumbraKeyEffectSwitch.isChecked = theme.keyEffect == KeyboardTheme.EFFECT_PENUMBRA_KEYS
+        refreshBreathing()
         refreshKeyboardBackgroundValue()
         refreshAllKeyFillValue()
         refreshAllKeyBorderValue()
@@ -451,7 +504,6 @@ class ThemeEditorController(
         refreshAllKeyPressedValue()
         refreshKeyHintColorValue()
         refreshCursorLensColorValue()
-        refreshPanelControls()
         refreshGlobalFontValue()
         setupPreview()
         clearPreviewSelection()
@@ -529,6 +581,8 @@ class ThemeEditorController(
         findViewById<RadioGroup>(R.id.group_effect_animation).check(R.id.radio_effect_animation_balanced)
         preview.effectFrameDelayMs = KeyboardPrefs.effectAnimationFrameDelayMs(activity)
         livingKeyEffectSwitch.isChecked = theme.keyEffect == KeyboardTheme.EFFECT_LIVING_KEYS
+        penumbraKeyEffectSwitch.isChecked = theme.keyEffect == KeyboardTheme.EFFECT_PENUMBRA_KEYS
+        refreshBreathing()
         refreshKeyboardBackgroundValue()
         refreshAllKeyFillValue()
         refreshAllKeyBorderValue()
@@ -536,7 +590,6 @@ class ThemeEditorController(
         refreshAllKeyPressedValue()
         refreshKeyHintColorValue()
         refreshCursorLensColorValue()
-        refreshPanelControls()
         refreshGlobalFontValue()
         refreshGestureTrailUi()
         refreshPreviewScrollingText()
@@ -551,6 +604,7 @@ class ThemeEditorController(
             optionsPanel.addView(holdSymbolThemeContainer)
         }
         suppressControlEvents = false
+        if (showingGlobal) renderSection(null) else currentSection?.let { renderSection(it) }
         Toast.makeText(activity, R.string.theme_all_reset, Toast.LENGTH_SHORT).show()
     }
 
@@ -604,7 +658,6 @@ class ThemeEditorController(
             showNumberRowSymbolHints = KeyboardPrefs.areNumberRowSymbolHintsEnabled(activity)
             holdLettersForSymbolsEnabled = KeyboardPrefs.isHoldLettersForSymbolsEnabled(activity)
             customHoldSymbols = KeyboardPrefs.getCustomHoldSymbols(activity)
-            themeSelectionEnabled = true
             widerSpacebar = KeyboardPrefs.isWiderSpacebarEnabled(activity)
             showArrowRow = KeyboardPrefs.isArrowRowEnabled(activity)
             symbolSwitchesInToolbar = KeyboardPrefs.isActionBarEnabled(activity) && KeyboardPrefs.areSymbolSwitchesInToolbarEnabled(activity)
@@ -710,7 +763,7 @@ class ThemeEditorController(
     private fun applySymbolButtonPreview(button: Button, symbol: String) {
         val token = KeyThemeTokens.symbol(symbol)
         val keyboardBg = theme.keyboardBackgroundColor ?: Color.parseColor("#FF101010")
-        val style = if (theme.enabled && !theme.adaptiveColorsEnabled) theme.styleFor(token) else KeyStyle()
+        val style = (theme.perKeyStyles[token] ?: KeyStyle()).mergedWith(theme.styleFor(ThemeSection.SYMBOLS.token))
         val defaultFill = if (theme.adaptiveColorsEnabled) adaptiveKeyFillPreview(keyboardBg) else theme.globalKeyStyle.fillColor ?: Color.parseColor("#FF151515")
         val fill = style.fillColor ?: defaultFill
         val borderColor = style.borderColor ?: if (isDarkColor(fill)) Color.parseColor("#44FFFFFF") else Color.parseColor("#33000000")
@@ -785,86 +838,6 @@ class ThemeEditorController(
             saveThemeAndRefresh()
             refreshCursorLensColorValue()
         }
-
-        // Panels tab: each control writes every panel token that renders that field so the
-        // symbols/emoji/calculator/clipboard/notes/writer panels stay in step — surfaces
-        // read PANEL_SURFACE (calculator: CALCULATOR_PANEL), buttons and rows read
-        // PANEL_ACTION and PANEL_ROW, and a split look here is never what the user meant.
-        findViewById<Button>(R.id.btn_pick_panel_background).setOnClickListener {
-            val current = theme.perKeyStyles[KeyThemeTokens.PANEL_SURFACE] ?: KeyStyle()
-            showColorPicker(getString(R.string.theme_panel_background_fill_label), current.fillColor, allowAlpha = true) { color ->
-                updatePanelTokens(panelSurfaceTokens) { it.copy(fillColor = color) }
-                refreshPanelBackgroundValue()
-            }
-        }
-
-        findViewById<Button>(R.id.btn_clear_panel_background).setOnClickListener {
-            updatePanelTokens(panelSurfaceTokens) { it.copy(fillColor = null) }
-            refreshPanelBackgroundValue()
-        }
-
-        findViewById<Button>(R.id.btn_pick_panel_button_fill).setOnClickListener {
-            val current = theme.perKeyStyles[KeyThemeTokens.PANEL_ACTION] ?: KeyStyle()
-            showColorPicker(getString(R.string.theme_panel_button_fill_label), current.fillColor, allowAlpha = true) { color ->
-                updatePanelTokens(panelButtonTokens) { it.copy(fillColor = color) }
-                refreshPanelButtonFillValue()
-            }
-        }
-
-        findViewById<Button>(R.id.btn_clear_panel_button_fill).setOnClickListener {
-            updatePanelTokens(panelButtonTokens) { it.copy(fillColor = null) }
-            refreshPanelButtonFillValue()
-        }
-
-        findViewById<Button>(R.id.btn_pick_panel_button_pressed).setOnClickListener {
-            val current = theme.perKeyStyles[KeyThemeTokens.PANEL_ACTION] ?: KeyStyle()
-            showColorPicker(getString(R.string.theme_panel_button_pressed_label), current.pressedFillColor, allowAlpha = true) { color ->
-                updatePanelTokens(panelButtonTokens) { it.copy(pressedFillColor = color) }
-                refreshPanelButtonPressedValue()
-            }
-        }
-
-        findViewById<Button>(R.id.btn_clear_panel_button_pressed).setOnClickListener {
-            updatePanelTokens(panelButtonTokens) { it.copy(pressedFillColor = null) }
-            refreshPanelButtonPressedValue()
-        }
-
-        findViewById<Button>(R.id.btn_pick_panel_text_color).setOnClickListener {
-            val current = theme.perKeyStyles[KeyThemeTokens.PANEL_SURFACE] ?: KeyStyle()
-            showColorPicker(getString(R.string.theme_panel_text_color_label), current.textColor) { color ->
-                updatePanelTokens(panelTextTokens) { it.copy(textColor = color) }
-                refreshPanelTextColorValue()
-            }
-        }
-
-        findViewById<Button>(R.id.btn_clear_panel_text_color).setOnClickListener {
-            updatePanelTokens(panelTextTokens) { it.copy(textColor = null) }
-            refreshPanelTextColorValue()
-        }
-
-        findViewById<Button>(R.id.btn_pick_panel_border_color).setOnClickListener {
-            val current = theme.perKeyStyles[KeyThemeTokens.PANEL_ACTION] ?: KeyStyle()
-            showColorPicker(getString(R.string.theme_panel_border_color_label), current.borderColor, allowAlpha = true) { color ->
-                // A themed border only draws when both color and a non-zero width are
-                // set, so picking a color defaults the width to 1dp like key borders.
-                updatePanelTokens(panelButtonTokens) {
-                    it.copy(borderColor = color, borderWidthDp = if (color != null) (it.borderWidthDp ?: 1f) else it.borderWidthDp)
-                }
-                refreshPanelBorderValues()
-            }
-        }
-
-        findViewById<Button>(R.id.btn_clear_panel_border_color).setOnClickListener {
-            updatePanelTokens(panelButtonTokens) { it.copy(borderColor = null) }
-            refreshPanelBorderValues()
-        }
-
-        panelBorderWidthSeek.setOnSeekBarChangeListener(simpleSeekListener {
-            if (suppressControlEvents) return@simpleSeekListener
-            val width = panelBorderWidthSeek.progress.takeIf { it > 0 }?.toFloat()
-            updatePanelTokens(panelButtonTokens) { it.copy(borderWidthDp = width) }
-            panelBorderWidthValue.text = panelBorderWidthLabel(panelBorderWidthSeek.progress)
-        })
 
         findViewById<Button>(R.id.btn_pick_action_bar_background).setOnClickListener {
             val current = theme.perKeyStyles[KeyThemeTokens.ACTION_BAR_BACKGROUND] ?: KeyStyle()
@@ -1006,7 +979,7 @@ class ThemeEditorController(
             showColorPicker(getString(R.string.theme_keyboard_background_label), theme.keyboardBackgroundColor?.let { Color.rgb(Color.red(it), Color.green(it), Color.blue(it)) }, allowAlpha = false) { color ->
                 val pickedColor = color ?: Color.WHITE
                 val opaqueColor = Color.rgb(Color.red(pickedColor), Color.green(pickedColor), Color.blue(pickedColor))
-                theme = theme.copy(enabled = true, keyboardBackgroundColor = opaqueColor)
+                theme = theme.copy(enabled = true, keyboardVideo = null, keyboardBackgroundColor = opaqueColor)
                 saveThemeAndRefresh()
                 refreshKeyboardBackgroundValue()
                 refreshSelectedControls()
@@ -1082,6 +1055,9 @@ class ThemeEditorController(
                 refreshSelectedControls()
             }
         }
+        findViewById<Button>(R.id.btn_beast_video).setOnClickListener { selectVideo("beast") }
+        findViewById<Button>(R.id.btn_pick_video).setOnClickListener { videoLauncher.launch(arrayOf("video/*")) }
+        findViewById<Button>(R.id.btn_stop_video).setOnClickListener { selectVideo(null) }
         findViewById<Button>(R.id.btn_pick_keyboard_background_image).setOnClickListener {
             if (theme.adaptiveColorsEnabled) {
                 Toast.makeText(this, R.string.theme_background_disabled_adaptive, Toast.LENGTH_SHORT).show()
@@ -1099,7 +1075,7 @@ class ThemeEditorController(
             if (theme.adaptiveColorsEnabled) {
                 Toast.makeText(this, R.string.theme_background_disabled_adaptive, Toast.LENGTH_SHORT).show()
             } else if (!theme.keyboardBackgroundImageUri.isNullOrBlank()) {
-                showBackgroundImageEditor(theme)
+                showBackgroundImageEditor(theme.copy(keyboardVideo = null))
             }
         }
 
@@ -1179,6 +1155,20 @@ class ThemeEditorController(
             override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
         })
 
+        findViewById<View>(R.id.breathing_row).setOnClickListener { breathingSwitch.performClick() }
+        breathingSwitch.setOnCheckedChangeListener { _, checked ->
+            if (!suppressControlEvents) setKeyEffect(if (checked) KeyboardTheme.EFFECT_BREATHING else KeyboardTheme.EFFECT_NONE)
+        }
+        breathingSpeed.setOnSeekBarChangeListener(simpleSeekListener {
+            if (!suppressControlEvents && theme.breathingSpeed != breathingSpeed.progress + 1) {
+                theme = theme.copy(breathingSpeed = breathingSpeed.progress + 1)
+                saveThemeAndRefresh()
+            }
+        })
+        findViewById<android.view.View>(R.id.penumbra_row).setOnClickListener { penumbraKeyEffectSwitch.performClick() }
+        penumbraKeyEffectSwitch.setOnCheckedChangeListener { _, checked ->
+            if (!suppressControlEvents) setKeyEffect(if (checked) KeyboardTheme.EFFECT_PENUMBRA_KEYS else KeyboardTheme.EFFECT_NONE)
+        }
         livingKeyEffectSwitch.setOnCheckedChangeListener { _, checked ->
             if (suppressControlEvents) return@setOnCheckedChangeListener
             setKeyEffect(if (checked) KeyboardTheme.EFFECT_LIVING_KEYS else KeyboardTheme.EFFECT_NONE)
@@ -1366,38 +1356,13 @@ class ThemeEditorController(
         }
         addSlider("Text Size", KeyboardPrefs.MIN_SCROLLING_TEXT_ROW_TEXT_SIZE, KeyboardPrefs.MAX_SCROLLING_TEXT_ROW_TEXT_SIZE, KeyboardPrefs.getScrollingTextRowTextSize(activity), "sp") {
             KeyboardPrefs.setScrollingTextRowTextSize(activity, it)
-            updateSelectedStyle { style -> style.copy(fontSizeSp = it.toFloat()) }
+            refreshPreviewScrollingText()
+            if (theme.perKeyStyles[ThemeSection.SCROLLING.token]?.fontSizeSp != null) {
+                editSection(ThemeSection.SCROLLING) { style -> style.copy(fontSizeSp = null) }
+            }
         }
 
-        fun addColorButton(title: String, initial: String, onPickedColor: (Int) -> Unit) {
-            var current = currentColorValue(initial)
-            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, (10*density).toInt(), 0, 0) }
-            row.addView(label(title, 12f, false), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-            val swatch = TextView(this).apply { setBackgroundColor(current) }
-            row.addView(swatch, LinearLayout.LayoutParams((34*density).toInt(), (34*density).toInt()).apply { marginEnd = (8*density).toInt() })
-            row.addView(Button(this).apply {
-                text = "Pick"
-                styleSecondaryButton(this)
-                setOnClickListener {
-                    showColorPicker(title, current) { color ->
-                        color ?: return@showColorPicker
-                        current = color
-                        swatch.setBackgroundColor(color)
-                        onPickedColor(color)
-                        refreshPreviewScrollingText()
-                    }
-                }
-            })
-            panel.addView(row)
-        }
-        addColorButton("Text Color", KeyboardPrefs.getScrollingTextRowTextColor(activity)) { color ->
-            KeyboardPrefs.setScrollingTextRowTextColor(activity, color.toThemeColorString())
-            updateSelectedStyle { it.copy(textColor = color) }
-        }
-        addColorButton("Background Color", KeyboardPrefs.getScrollingTextRowBackgroundColor(activity)) { color ->
-            KeyboardPrefs.setScrollingTextRowBackgroundColor(activity, color.toThemeColorString())
-            updateSelectedStyle { it.copy(fillColor = color) }
-        }
+
 
         val effectRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, (10*density).toInt(), 0, 0) }
         effectRow.addView(label("Effect", 12f, false), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
@@ -1538,9 +1503,11 @@ class ThemeEditorController(
         }
     }
 
+
     fun refreshPreviewFromPrefs() {
         if (!::preview.isInitialized) return
-        theme = KeyboardThemeStore.load(activity)
+        theme = KeyboardThemeStore.load(activity).splitPanels()
+        if (showingGlobal) renderSection(null) else currentSection?.let { renderSection(it) }
         preview.apply {
             keyboardHeightDp = KeyboardPrefs.getHeightDp(activity)
             keyVisualHeightDp = KeyboardPrefs.getKeyHeightDp(activity)
@@ -1593,13 +1560,21 @@ class ThemeEditorController(
     }
 
 
+    private var refreshingTrail = false
+
     fun refreshGestureTrailUi() {
         val gestureEnabled = KeyboardPrefs.isGestureTypingEnabled(this)
-        val trailEnabled = KeyboardPrefs.isGestureTrailEnabled(this)
-        findViewById<SwitchCompat>(R.id.sw_gesture_trail_enabled).apply {
-            if (isChecked != trailEnabled) isChecked = trailEnabled
-            isEnabled = gestureEnabled
-        }
+        val trailEnabled = gestureEnabled && KeyboardPrefs.isGestureTrailEnabled(this)
+        val fire = trailEnabled && KeyboardPrefs.fireTrail(this)
+        refreshingTrail = true
+        try {
+            findViewById<SwitchCompat>(R.id.sw_glitch_trail).isChecked = trailEnabled && KeyboardPrefs.glitchTrail(this)
+            findViewById<SwitchCompat>(R.id.sw_penumbra_trail).isChecked = trailEnabled && KeyboardPrefs.penumbraTrail(this)
+            findViewById<SwitchCompat>(R.id.sw_fire_trail).isChecked = fire
+            findViewById<SwitchCompat>(R.id.sw_gesture_trail_enabled).isChecked = trailEnabled
+        } finally { refreshingTrail = false }
+        findViewById<android.view.View>(R.id.trail_color_card).visibility =
+            if (fire || (trailEnabled && KeyboardPrefs.penumbraTrail(this))) android.view.View.GONE else android.view.View.VISIBLE
         findViewById<Button>(R.id.btn_pick_gesture_trail_color).isEnabled = gestureEnabled && trailEnabled
         findViewById<TextView>(R.id.tv_gesture_trail_color).isEnabled = gestureEnabled && trailEnabled
         findViewById<SeekBar>(R.id.seek_gesture_trail_size).apply {
@@ -1614,12 +1589,36 @@ class ThemeEditorController(
     }
 
     private fun setupGestureTrailUi() {
-        findViewById<SwitchCompat>(R.id.sw_gesture_trail_enabled).apply {
-            isChecked = KeyboardPrefs.isGestureTrailEnabled(this@ThemeEditorController)
-            setOnCheckedChangeListener { _, isChecked ->
-                KeyboardPrefs.setGestureTrailEnabled(this@ThemeEditorController, isChecked)
+        // Refreshing a preset must never opt the user into swipe typing.
+        var syncingTrail = false
+        val fire = findViewById<SwitchCompat>(R.id.sw_fire_trail)
+        val trail = findViewById<SwitchCompat>(R.id.sw_gesture_trail_enabled)
+        fun enableSwipe() {
+            KeyboardPrefs.setGestureTypingEnabled(this, true)
+            findViewById<SwitchCompat>(R.id.sw_gesture_typing).isChecked = true
+        }
+        val selectEffect = android.widget.CompoundButton.OnCheckedChangeListener { button, enabled ->
+            if (refreshingTrail || syncingTrail) return@OnCheckedChangeListener
+            syncingTrail = true
+            try {
+                if (button.id == R.id.sw_glitch_trail) KeyboardPrefs.setGlitchTrail(this, enabled)
+                else if (button.id == R.id.sw_penumbra_trail) KeyboardPrefs.setPenumbraTrail(this, enabled)
+                else KeyboardPrefs.setFireTrail(this, enabled)
+                if (enabled) {
+                    KeyboardPrefs.setGestureTrailEnabled(this, true)
+                    enableSwipe()
+                }
                 refreshGestureTrailUi()
-            }
+            } finally { syncingTrail = false }
+        }
+        fire.setOnCheckedChangeListener(selectEffect)
+        findViewById<SwitchCompat>(R.id.sw_glitch_trail).setOnCheckedChangeListener(selectEffect)
+        findViewById<SwitchCompat>(R.id.sw_penumbra_trail).setOnCheckedChangeListener(selectEffect)
+        trail.setOnCheckedChangeListener { _, enabled ->
+            if (refreshingTrail || syncingTrail) return@setOnCheckedChangeListener
+            KeyboardPrefs.setGestureTrailEnabled(this, enabled)
+            if (enabled) enableSwipe()
+            refreshGestureTrailUi()
         }
         findViewById<Button>(R.id.btn_pick_gesture_trail_color).setOnClickListener {
             showColorPicker("Gesture trail color", KeyboardPrefs.getGestureTrailColor(this)) { color ->
@@ -1674,6 +1673,17 @@ class ThemeEditorController(
         return (0.299 * r + 0.587 * g + 0.114 * b) < 150
     }
 
+
+    private fun refreshBreathing() {
+        val active = theme.keyEffect == KeyboardTheme.EFFECT_BREATHING
+        breathingSwitch.isChecked = active
+        breathingSpeed.progress = theme.breathingSpeed - 1
+        breathingSpeed.visibility = if (active) View.VISIBLE else View.GONE
+        findViewById<TextView>(R.id.breathing_label).apply {
+            visibility = breathingSpeed.visibility
+            text = getString(R.string.breath_value, theme.breathingSpeed)
+        }
+    }
 
     private fun refreshRgbSpeedUi() {
         val speed = KeyboardPrefs.getRgbEffectSpeed(this)
@@ -2000,73 +2010,6 @@ class ThemeEditorController(
         applyColorLabel(cursorLensColorValue, theme.cursorLensColor)
     }
 
-    private fun refreshPanelBackgroundValue() {
-        if (!::panelBackgroundValue.isInitialized) return
-        applyColorLabel(panelBackgroundValue, theme.perKeyStyles[KeyThemeTokens.PANEL_SURFACE]?.fillColor)
-    }
-
-    // Panels-tab token groups. Surfaces and buttons are edited per style field (never
-    // whole-token remove) so e.g. clearing the background keeps a chosen text color.
-    private val panelSurfaceTokens = listOf(KeyThemeTokens.PANEL_SURFACE, KeyThemeTokens.CALCULATOR_PANEL)
-    private val panelButtonTokens = listOf(KeyThemeTokens.PANEL_ACTION, KeyThemeTokens.PANEL_ROW)
-    private val panelTextTokens = listOf(
-        KeyThemeTokens.PANEL_SURFACE,
-        KeyThemeTokens.CALCULATOR_PANEL,
-        KeyThemeTokens.PANEL_ACTION,
-        KeyThemeTokens.PANEL_ROW
-    )
-
-    private fun updatePanelTokens(tokens: List<String>, transform: (KeyStyle) -> KeyStyle) {
-        theme = theme.copy(
-            enabled = true,
-            perKeyStyles = theme.perKeyStyles.toMutableMap().apply {
-                tokens.forEach { token ->
-                    val next = transform(this[token] ?: KeyStyle())
-                    if (next == KeyStyle()) remove(token) else put(token, next)
-                }
-            }
-        )
-        saveThemeAndRefresh()
-    }
-
-    private fun refreshPanelControls() {
-        refreshPanelBackgroundValue()
-        refreshPanelButtonFillValue()
-        refreshPanelButtonPressedValue()
-        refreshPanelTextColorValue()
-        refreshPanelBorderValues()
-    }
-
-    private fun refreshPanelButtonFillValue() {
-        if (!::panelButtonFillValue.isInitialized) return
-        applyColorLabel(panelButtonFillValue, theme.perKeyStyles[KeyThemeTokens.PANEL_ACTION]?.fillColor)
-    }
-
-    private fun refreshPanelButtonPressedValue() {
-        if (!::panelButtonPressedValue.isInitialized) return
-        applyColorLabel(panelButtonPressedValue, theme.perKeyStyles[KeyThemeTokens.PANEL_ACTION]?.pressedFillColor)
-    }
-
-    private fun refreshPanelTextColorValue() {
-        if (!::panelTextColorValue.isInitialized) return
-        applyColorLabel(panelTextColorValue, theme.perKeyStyles[KeyThemeTokens.PANEL_SURFACE]?.textColor)
-    }
-
-    private fun refreshPanelBorderValues() {
-        if (!::panelBorderColorValue.isInitialized) return
-        applyColorLabel(panelBorderColorValue, theme.perKeyStyles[KeyThemeTokens.PANEL_ACTION]?.borderColor)
-        suppressControlEvents = true
-        panelBorderWidthSeek.progress = theme.perKeyStyles[KeyThemeTokens.PANEL_ACTION]?.borderWidthDp?.toInt()?.coerceIn(0, 8) ?: 0
-        suppressControlEvents = false
-        panelBorderWidthValue.text = panelBorderWidthLabel(panelBorderWidthSeek.progress)
-    }
-
-    private fun panelBorderWidthLabel(progress: Int): String = if (progress == 0) {
-        getString(R.string.theme_panel_border_width_zero)
-    } else {
-        getString(R.string.theme_panel_border_width_value, progress)
-    }
-
     private fun refreshActionBarBackgroundValue() {
         if (!::actionBarBackgroundValue.isInitialized) return
         val style = theme.perKeyStyles[KeyThemeTokens.ACTION_BAR_BACKGROUND]
@@ -2195,14 +2138,6 @@ class ThemeEditorController(
         KeyThemeTokens.ARROW_UP,
         KeyThemeTokens.ARROW_DOWN,
         KeyThemeTokens.ARROW_RIGHT,
-        KeyThemeTokens.ARROW_ROW,
-        KeyThemeTokens.NUMBER_ROW,
-        KeyThemeTokens.ACTION_BAR,
-        KeyThemeTokens.SUGGESTION_BAR,
-        KeyThemeTokens.EMOJI_BAR,
-        KeyThemeTokens.TERMINAL_BAR,
-        KeyThemeTokens.PANEL_ACTION,
-        KeyThemeTokens.PANEL_ROW
     )
 
     private fun stylesInheritingAllKeyFill(styles: Map<String, KeyStyle>): Map<String, KeyStyle> =
@@ -2273,39 +2208,281 @@ class ThemeEditorController(
     }
 
 
-    private fun setupThemeSectionTabs() {
-        val basics = findViewById<View>(R.id.theme_tab_basics_content)
-        val style = findViewById<View>(R.id.theme_tab_style_content)
-        val panels = findViewById<View>(R.id.theme_tab_panels_content)
-        val trail = findViewById<View>(R.id.theme_tab_trail_content)
-        val effects = findViewById<View>(R.id.theme_tab_effects_content)
-        val tabs = listOf(
-            findViewById<TextView>(R.id.btn_theme_tab_basics) to basics,
-            findViewById<TextView>(R.id.btn_theme_tab_style) to style,
-            findViewById<TextView>(R.id.btn_theme_tab_panels) to panels,
-            findViewById<TextView>(R.id.btn_theme_tab_trail) to trail,
-            findViewById<TextView>(R.id.btn_theme_tab_effects) to effects,
-        )
+    private var currentSection: ThemeSection? = null
+    private var lastRow = ThemeSection.SUGGESTIONS
+    private var lastPanel: ThemeSection? = null
+    private var showingGlobal = false
+    private var mainPage = R.id.btn_theme_main_colors
+    private val mainPages = mapOf(
+        R.id.btn_theme_main_colors to R.id.theme_tab_basics_content,
+        R.id.btn_theme_tab_style to R.id.theme_tab_style_content,
+        R.id.btn_theme_tab_trail to R.id.theme_tab_trail_content,
+        R.id.btn_theme_tab_effects to R.id.theme_tab_effects_content
+    )
 
-        fun show(target: View) {
-            tabs.forEach { (tab, section) ->
-                val selected = section == target
-                section.visibility = if (selected) View.VISIBLE else View.GONE
-                // Same pill treatment as the main settings tabs, so the editor
-                // navigates like the rest of the app.
-                tab.setBackgroundResource(if (selected) R.drawable.dk_tab_selected else R.drawable.dk_tab_unselected)
-                tab.setTextColor(activity.getColor(if (selected) R.color.dk_text_primary else R.color.dk_text_secondary))
-            }
-        }
-
-        tabs.forEach { (tab, section) -> tab.setOnClickListener { show(section) } }
-        show(basics)
+    private fun markTab(tab: TextView, active: Boolean) {
+        tab.isSelected = active
+        tab.setBackgroundResource(if (active) R.drawable.dk_tab_selected else R.drawable.dk_tab_unselected)
+        tab.setTextColor(getColor(if (active) R.color.dk_text_primary else R.color.dk_text_secondary))
     }
 
+    private fun setupThemeSectionTabs() {
+        findViewById<View>(R.id.btn_theme_tab_basics).setOnClickListener { showSection(null) }
+        findViewById<View>(R.id.btn_theme_tab_rows).setOnClickListener { showSection(lastRow) }
+        findViewById<View>(R.id.btn_theme_tab_panels).setOnClickListener { showSection(lastPanel, global = lastPanel == null) }
+        mainPages.keys.forEach { id -> findViewById<View>(id).setOnClickListener {
+            mainPage = id
+            showSection(null)
+        } }
+        showSection(null)
+    }
+
+    private fun showSection(section: ThemeSection?, global: Boolean = false) {
+        val panels = global || section?.panel == true
+        val changed = (showingGlobal || currentSection?.panel == true) != panels ||
+            (currentSection?.panel == false) != (section?.panel == false)
+        showingGlobal = global
+        if (global) lastPanel = null
+        currentSection = section
+        if (section != null) {
+            if (section.panel) lastPanel = section else lastRow = section
+        }
+        val symbols = section == ThemeSection.SYMBOLS
+        val main = section == null && !global
+        if (selectedToken?.startsWith("symbol_") != symbols || section != null && !symbols) clearPreviewSelection()
+        markTab(findViewById(R.id.btn_theme_tab_basics), main)
+        markTab(findViewById(R.id.btn_theme_tab_rows), section?.panel == false)
+        markTab(findViewById(R.id.btn_theme_tab_panels), panels)
+        fun visible(id: Int, yes: Boolean) { findViewById<View>(id).visibility = if (yes) View.VISIBLE else View.GONE }
+        visible(R.id.theme_main_sections, main)
+        visible(R.id.theme_scope_scroll, !main)
+        visible(R.id.theme_scope_content, !main)
+        visible(R.id.theme_key_title, !symbols)
+        visible(R.id.theme_key_help, !symbols)
+        visible(R.id.theme_symbol_key_picker_container, symbols)
+        mainPages.forEach { (id, body) ->
+            markTab(findViewById(id), mainPage == id)
+            visible(body, main && mainPage == id || symbols && id == R.id.btn_theme_tab_style)
+        }
+        if (main) return
+        val tabs = findViewById<LinearLayout>(R.id.theme_scope_tabs)
+        if (changed || tabs.childCount == 0) {
+            tabs.removeAllViews()
+            val scopes = mutableListOf<ThemeSection?>()
+            if (panels) scopes.add(null)
+            scopes.addAll(ThemeSection.values().filter { it.panel == panels })
+            for (item in scopes) {
+                tabs.addView(TextView(activity).apply {
+                    tag = item
+                    text = item?.label ?: "Global"
+                    textSize = 13f
+                    setTypeface(typeface, Typeface.BOLD)
+                    gravity = Gravity.CENTER
+                    setOnClickListener { showSection(item, global = item == null) }
+                }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8) })
+            }
+        }
+        for (index in 0 until tabs.childCount) {
+            val tab = tabs.getChildAt(index) as TextView
+            markTab(tab, tab.tag == section)
+            if (tab.tag == section) tab.post {
+                val rail = findViewById<android.widget.HorizontalScrollView>(R.id.theme_scope_scroll)
+                if (currentSection == section && showingGlobal == global) rail.scrollTo((tab.left + tab.width/2 - rail.width/2).coerceAtLeast(0), 0)
+            }
+        }
+        renderSection(section)
+    }
+
+    private fun editSection(section: ThemeSection, background: Boolean = false, edit: (KeyStyle) -> KeyStyle) {
+        val key = if (background) section.background else section.token
+        val styles = theme.perKeyStyles.toMutableMap()
+        val next = edit(styles[key] ?: KeyStyle())
+        if (next == KeyStyle()) styles.remove(key) else styles[key] = next
+        theme = theme.copy(enabled = true, perKeyStyles = styles)
+        saveThemeAndRefresh()
+        if (section == ThemeSection.SYMBOLS) refreshSymbolPanelKeyPreviews()
+        renderSection(section)
+    }
+
+    private fun addMotionDropdown(card: LinearLayout, section: ThemeSection?) {
+        val names = activity.resources.getStringArray(R.array.panel_animation_names)
+        val key = section?.token ?: "global"
+        val modes = theme.panelAnimations
+        val global = modes["global"]?.let { PanelAnimation.parse(it) } ?: KeyboardPrefs.getPanelAnimation(activity)
+        val selected = if (section == null) global else modes[key]?.let { PanelAnimation.parse(it) }
+        val options = LinearLayout(activity).apply {
+            tag = "motion-options"
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
+        fun row() = TextView(activity).apply {
+            textSize = 14f
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(48)
+            setTextColor(DkUi.TEXT_PRIMARY)
+            setBackgroundResource(R.drawable.dk_tab_unselected)
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+        }
+        card.addView(TextView(activity).apply {
+            setText(R.string.panel_animation_title)
+            setTextColor(DkUi.TEXT_SECONDARY)
+            textSize = 13f
+            setPadding(0,dp(10),0,dp(6))
+        })
+        val value = selected?.let { names[it.ordinal] } ?: "Use global · ${names[global.ordinal]}"
+        val selector = row().apply {
+            tag = "motion-selector"
+            text = "$value   ▾"
+            setTextColor(DkUi.ACCENT)
+            setOnClickListener {
+                val expand = options.visibility != View.VISIBLE
+                options.visibility = if (expand) View.VISIBLE else View.GONE
+                text = value + if (expand) "   ▴" else "   ▾"
+                isSelected = expand
+            }
+        }
+        card.addView(selector, LinearLayout.LayoutParams(-1,-2))
+        val choices = mutableListOf<PanelAnimation?>()
+        if (section != null) choices.add(null)
+        choices.addAll(PanelAnimation.values())
+        for (choice in choices) {
+            options.addView(row().apply {
+                text = choice?.let { names[it.ordinal] } ?: "Use global"
+                markTab(this, choice == selected)
+                setPadding(dp(14),dp(8),dp(14),dp(8))
+                setOnClickListener {
+                    options.visibility = View.GONE
+                    val updated = if (choice == null) modes - key else modes + (key to choice.name)
+                    theme = theme.copy(panelAnimations = updated)
+                    KeyboardThemeStore.save(activity, theme)
+                    preview.keyboardTheme = theme
+                    renderSection(section)
+                }
+            }, LinearLayout.LayoutParams(-1,-2).apply { topMargin = dp(3) })
+        }
+        card.addView(options, LinearLayout.LayoutParams(-1,-2))
+        if (section == null) card.addView(TextView(activity).apply {
+            text = "Applies to every panel set to Use global. Closing plays the animation in reverse."
+            textSize = 12f; setTextColor(DkUi.TEXT_SECONDARY); setPadding(0,dp(8),0,0)
+        })
+    }
+
+    private fun renderSection(section: ThemeSection?) {
+        val card = findViewById<LinearLayout>(R.id.theme_scope_content)
+        card.removeAllViews()
+        card.setPadding(dp(12), dp(12), dp(12), dp(12))
+        card.background = GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(DkUi.SURFACE) }
+        if (section == null) {
+            card.addView(TextView(activity).apply {
+                text = "Global"; textSize = 16f; setTypeface(typeface, Typeface.BOLD)
+                setTextColor(DkUi.TEXT_PRIMARY)
+            })
+            addMotionDropdown(card, null)
+            return
+        }
+        val local = theme.perKeyStyles[section.token] ?: KeyStyle()
+        val surface = theme.perKeyStyles[section.background]?.fillColor
+        val defaults = theme.globalKeyStyle
+        fun label(title: String, size: Float = 14f) = TextView(activity).apply {
+            text = title
+            textSize = size
+            setTextColor(DkUi.TEXT_PRIMARY)
+        }
+        card.addView(label(section.label, 16f).apply { setTypeface(typeface, Typeface.BOLD) })
+        card.addView(label("Inherited values follow Main Keyboard. Tap a setting to customize it.", 12f).apply {
+            setTextColor(DkUi.TEXT_SECONDARY); setPadding(0, dp(4), 0, dp(8))
+        })
+        if (section.panel) addMotionDropdown(card, section)
+        fun setting(title: String, value: String, custom: Boolean, swatch: Int?, reset: () -> Unit, open: () -> Unit) {
+            val row = LinearLayout(activity).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(64)
+            }
+            val details = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(60)
+                setOnClickListener { open() }
+                addView(label(title))
+                addView(label((if (custom) "Custom" else "Inherited") + " · " + value, 12f).apply {
+                    setTextColor(if (custom) DkUi.ACCENT else DkUi.TEXT_SECONDARY)
+                })
+            }
+            row.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
+            if (swatch != null) row.addView(View(activity).apply {
+                background = GradientDrawable().apply {
+                    setColor(swatch); cornerRadius = dp(8).toFloat(); setStroke(dp(1), DkUi.TEXT_SECONDARY)
+                }
+                setOnClickListener { open() }
+            }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginEnd = dp(8) })
+            if (custom) row.addView(label("Reset", 13f).apply {
+                contentDescription = "Reset $title to Main Keyboard"
+                gravity = Gravity.CENTER; minimumHeight = dp(48); minimumWidth = dp(56)
+                setTextColor(DkUi.ACCENT); setOnClickListener { reset() }
+            })
+            card.addView(row)
+        }
+        fun color(title: String, custom: Int?, parent: Int?, set: (Int?) -> Unit) {
+            val active = custom ?: parent
+            val value = when {
+                active == null -> "Auto"
+                Color.alpha(active) == 0 -> "Transparent"
+                else -> active.toThemeColorString()
+            }
+            setting(title, value, custom != null, active, { set(null) }) {
+                showColorPicker(title, active, allowAlpha = true) { set(it) }
+            }
+        }
+        color("Background", surface, theme.keyboardBackgroundColor) { c ->
+            editSection(section, true) { it.copy(fillColor = c) }
+        }
+        val buttons = section != ThemeSection.SCROLLING
+        if (buttons) {
+            color("Button fill", local.fillColor, defaults.fillColor) { c -> editSection(section) { it.copy(fillColor = c) } }
+            if (section in listOf(ThemeSection.NUMBERS, ThemeSection.ARROWS, ThemeSection.ACTIONS,
+                    ThemeSection.TERMINAL_ROW, ThemeSection.CALCULATOR, ThemeSection.SYMBOLS, ThemeSection.EMOJI, ThemeSection.NOTES,
+                    ThemeSection.TERMINAL_SYMBOLS, ThemeSection.WRITER)) {
+                color("Pressed fill", local.pressedFillColor, defaults.pressedFillColor) { c -> editSection(section) { it.copy(pressedFillColor = c) } }
+            }
+        }
+        color(if (buttons) "Text & icons" else "Text", local.textColor, defaults.textColor) { c -> editSection(section) { it.copy(textColor = c) } }
+        if (buttons) {
+            color("Border", local.borderColor, defaults.borderColor) { c -> editSection(section) { it.copy(borderColor = c) } }
+            val width = local.borderWidthDp ?: defaults.borderWidthDp
+            setting("Border width", width?.let { "${it.toInt()} dp" } ?: "Auto", local.borderWidthDp != null, null,
+                { editSection(section) { it.copy(borderWidthDp = null) } }) {
+                AlertDialog.Builder(activity).setTitle("Border width").setItems((0..8).map { "$it dp" }.toTypedArray()) { _, i ->
+                    editSection(section) { it.copy(borderWidthDp = i.toFloat()) }
+                }.show()
+            }
+        }
+        setting("Font", fontLabel(local.fontFamily ?: defaults.fontFamily), local.fontFamily != null, null,
+            { editSection(section) { it.copy(fontFamily = null) } }) {
+            val fonts = listOf("Sans" to "sans", "Serif" to "serif", "Monospace" to "monospace") +
+                FontStore.list(activity).map { it.name to FontStore.storedValueFor(it.path) }
+            AlertDialog.Builder(activity).setTitle("Font").setItems(fonts.map { it.first }.toTypedArray()) { _, i ->
+                editSection(section) { it.copy(fontFamily = fonts[i].second) }
+            }.show()
+        }
+        if (local != KeyStyle() || surface != null) {
+            card.addView(Button(activity).apply {
+                text = "Reset ${section.label} to Main"; isAllCaps = false
+                setBackgroundResource(R.drawable.dk_button_secondary); setTextColor(DkUi.TEXT_PRIMARY)
+                setOnClickListener {
+                    theme = theme.copy(perKeyStyles = theme.perKeyStyles - section.background)
+                    editSection(section) { KeyStyle() }
+                }
+            }, LinearLayout.LayoutParams(-1, -2))
+        }
+        if (section == ThemeSection.SCROLLING) {
+            (scrollingTextThemeContainer.parent as? LinearLayout)?.removeView(scrollingTextThemeContainer)
+            card.addView(scrollingTextThemeContainer)
+            scrollingTextThemeContainer.visibility = View.VISIBLE
+        }
+    }
     private fun saveThemeAndRefresh() {
         KeyboardThemeStore.save(this, theme)
         preview.keyboardTheme = theme
-        preview.themeSelectionEnabled = true
         suppressControlEvents = true
         horrorKeyEffectSwitch.isChecked = theme.keyEffect == KeyboardTheme.EFFECT_BLOOD_KEYS
         aresKeyEffectSwitch.isChecked = theme.keyEffect == KeyboardTheme.EFFECT_ARES_KEYS
@@ -2314,6 +2491,8 @@ class ThemeEditorController(
         rgbKeyEffectSwitch.isChecked = theme.keyEffect == KeyboardTheme.EFFECT_RGB_KEYS
         refreshRgbSpeedUi()
         livingKeyEffectSwitch.isChecked = theme.keyEffect == KeyboardTheme.EFFECT_LIVING_KEYS
+        penumbraKeyEffectSwitch.isChecked = theme.keyEffect == KeyboardTheme.EFFECT_PENUMBRA_KEYS
+        refreshBreathing()
         suppressControlEvents = false
         refreshScrollingTextRowBackgroundValue()
         refreshEffectColorControls()
@@ -2338,6 +2517,14 @@ class ThemeEditorController(
             keyboardBackgroundValue.setTextColor(DkUi.TEXT_PRIMARY)
         }
         val backgroundControlsEnabled = !theme.adaptiveColorsEnabled
+        findViewById<Button>(R.id.btn_beast_video).isEnabled = backgroundControlsEnabled
+        findViewById<Button>(R.id.btn_pick_video).isEnabled = backgroundControlsEnabled
+        findViewById<Button>(R.id.btn_stop_video).isEnabled = theme.keyboardVideo != null
+        if (theme.keyboardVideo != null && backgroundControlsEnabled) {
+            keyboardBackgroundValue.setBackgroundColor(Color.TRANSPARENT)
+            keyboardBackgroundValue.setTextColor(DkUi.TEXT_PRIMARY)
+            keyboardBackgroundValue.setText(if (theme.keyboardVideo == "beast") R.string.video_beast else R.string.video_local)
+        }
         runCatching { findViewById<Button>(R.id.btn_pick_keyboard_background_image).isEnabled = backgroundControlsEnabled }
         runCatching { findViewById<Button>(R.id.btn_clear_keyboard_background_image).isEnabled = backgroundControlsEnabled }
         runCatching { findViewById<Button>(R.id.btn_readjust_keyboard_background_image).apply { visibility = if (imageUri != null) View.VISIBLE else View.GONE; isEnabled = backgroundControlsEnabled && imageUri != null } }
@@ -2388,6 +2575,8 @@ class ThemeEditorController(
         encryptedKeyEffectSwitch.isChecked = theme.keyEffect == KeyboardTheme.EFFECT_ENCRYPTED_KEYS
         rgbKeyEffectSwitch.isChecked = theme.keyEffect == KeyboardTheme.EFFECT_RGB_KEYS
         livingKeyEffectSwitch.isChecked = theme.keyEffect == KeyboardTheme.EFFECT_LIVING_KEYS
+        penumbraKeyEffectSwitch.isChecked = theme.keyEffect == KeyboardTheme.EFFECT_PENUMBRA_KEYS
+        refreshBreathing()
         suppressControlEvents = false
         refreshEffectColorControls()
     }
@@ -2432,6 +2621,7 @@ class ThemeEditorController(
         effectColorsContainer.addView(effectColorsEmptyHint)
 
         val slots = listOf(
+            EffectColorSlot(KeyboardTheme.EFFECT_BREATHING, getString(R.string.breath_color), { it.breathing }) { ec, c -> ec.copy(breathing = c) },
             EffectColorSlot(KeyboardTheme.EFFECT_BLOOD_KEYS, "Blood color", { it.blood }) { ec, c -> ec.copy(blood = c) },
             EffectColorSlot(KeyboardTheme.EFFECT_ARES_KEYS, "Ares color", { it.ares }) { ec, c -> ec.copy(ares = c) },
             EffectColorSlot(KeyboardTheme.EFFECT_SIGNAL_LOSS_KEYS, "Left split color", { it.signalLossLeft }) { ec, c -> ec.copy(signalLossLeft = c) },

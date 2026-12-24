@@ -78,6 +78,86 @@ class KeyboardRenderTest {
         assertArrayEquals(baseline, draw(view, dpi).cropPixels(key))
     }
 
+    @Test fun videoDoesNotExpandKeyboardToWindowHeight() {
+        val keys = board()
+        val host = VideoHost(keys.context)
+        host.addView(keys, -1, -2)
+        val width = MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY)
+        val height = MeasureSpec.makeMeasureSpec(2205, MeasureSpec.AT_MOST)
+        host.measure(width, height)
+        val expected = host.measuredHeight
+        assertTrue(expected in 1..2204)
+        val video = android.view.TextureView(keys.context)
+        host.addView(video, 0, android.widget.FrameLayout.LayoutParams(-1, -1))
+        host.measure(width, height)
+        host.layout(0, 0, 1080, host.measuredHeight)
+        org.junit.Assert.assertEquals(expected, host.height)
+        org.junit.Assert.assertEquals(keys.height, video.height)
+        org.junit.Assert.assertEquals(keys.width, video.width)
+    }
+
+    @Test fun penumbraLightsOnlyTappedLetterThenFades() {
+        val v = board()
+        v.keyboardTheme = v.keyboardTheme.copy(enabled = true, keyEffect = "penumbra_keys")
+        val keys = v.getKeyBoundsSnapshot()
+        val g = keys.getValue('g')
+        val dpi = v.resources.displayMetrics.densityDpi
+        val before = draw(v, dpi)
+        val now = SystemClock.uptimeMillis()
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val event = MotionEvent.obtain(now, now, action, g.centerX(), g.centerY(), 0)
+            try { v.onTouchEvent(event) } finally { event.recycle() }
+        }
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(100))
+        val lit = draw(v, dpi)
+        assertTrue(!before.cropPixels(g).contentEquals(lit.cropPixels(g)))
+        assertArrayEquals(before.cropPixels(keys.getValue('a')), lit.cropPixels(keys.getValue('a')))
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(700))
+        assertArrayEquals(before.cropPixels(g), draw(v, dpi).cropPixels(g))
+    }
+
+    @Test fun glitchSwipeRendersOnKeyboardAndClearsAfterLift() {
+        val view = board().apply {
+            gestureTypingEnabled = true
+            gestureTrailEnabled = true
+            glitchTrail = true
+            gestureTrailOpacity = 100
+            gestureTrailColor = Color.CYAN
+        }
+        val keys = view.getKeyBoundsSnapshot()
+        val word = "glitch"
+        val start = SystemClock.uptimeMillis()
+        var hot = 0
+        for (frame in 0..54) {
+            if (frame <= 40) {
+                val i = minOf(frame / 8, word.length - 2)
+                val a = keys.getValue(word[i])
+                val b = keys.getValue(word[i+1])
+                val f = (frame - i * 8) / 8f
+                val action = when (frame) {
+                    0 -> MotionEvent.ACTION_DOWN
+                    40 -> MotionEvent.ACTION_UP
+                    else -> MotionEvent.ACTION_MOVE
+                }
+                val event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action,
+                    a.centerX()*(1-f)+b.centerX()*f, a.centerY()*(1-f)+b.centerY()*f, 0)
+                try { view.onTouchEvent(event) } finally { event.recycle() }
+            }
+            val image = draw(view, 160)
+            val pixels = image.cropPixels(RectF(0f,0f,image.width.toFloat(),image.height.toFloat()))
+            val pink = pixels.count { it == GlitchTrail.PINK }
+            if (frame in 2..39 && pink > 10) hot++
+            if (frame == 54) assertTrue(pink == 0)
+            System.getenv("EVOKB_GLITCH_FRAMES")?.let { dir ->
+                java.io.File(dir, "glitch%03d.png".format(frame)).outputStream().use {
+                    image.compress(Bitmap.CompressFormat.PNG, 100, it)
+                }
+            }
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(32))
+        }
+        assertTrue("Visible split during swipe: $hot frames", hot > 25)
+    }
+
     @Test fun stockGridIsOneToOneAcrossCanvasDensities() = assertDensityIndependent(false)
 
     @Test fun marqueeGridIsOneToOneAcrossCanvasDensities() = assertDensityIndependent(true)

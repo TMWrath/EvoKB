@@ -29,13 +29,14 @@ data class EffectColors(
     val rgbColorA: Int? = null,
     val rgbColorB: Int? = null,
     val encrypted: Int? = null,
-    val living: Int? = null
+    val living: Int? = null,
+    val breathing: Int? = null
 ) {
     /** True when no slot is customized, so the theme should render with built-in effect colors. */
     val isEmpty: Boolean
         get() = blood == null && ares == null && signalLossLeft == null && signalLossRight == null &&
             signalLossSlice == null && rgbColorA == null && rgbColorB == null && encrypted == null &&
-            living == null
+            living == null && breathing == null
 
     /**
      * Serializes only the customized (non-null) slots as packed-ARGB ints. An all-default value
@@ -52,6 +53,7 @@ data class EffectColors(
         rgbColorB?.let { put(KEY_RGB_B, it) }
         encrypted?.let { put(KEY_ENCRYPTED, it) }
         living?.let { put(KEY_LIVING, it) }
+        breathing?.let { put(KEY_BREATHING, it) }
     }
 
     companion object {
@@ -66,6 +68,7 @@ data class EffectColors(
         private const val KEY_RGB_A = "rgbColorA"
         private const val KEY_RGB_B = "rgbColorB"
         private const val KEY_ENCRYPTED = "encrypted"
+        private const val KEY_BREATHING = "breathing"
         private const val KEY_LIVING = "living"
 
         /**
@@ -84,7 +87,8 @@ data class EffectColors(
                 rgbColorA = slot(KEY_RGB_A),
                 rgbColorB = slot(KEY_RGB_B),
                 encrypted = slot(KEY_ENCRYPTED),
-                living = slot(KEY_LIVING)
+                living = slot(KEY_LIVING),
+                breathing = slot(KEY_BREATHING)
             )
         }
     }

@@ -1,32 +1,23 @@
 package com.tmwrath.evokb
 
-import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.net.Uri
-import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.tmwrath.evokb.keyboard.KeyboardView
 import com.tmwrath.evokb.theme.KeyboardTheme
 import com.tmwrath.evokb.theme.KeyboardThemeStore
 import org.json.JSONObject
 
-/**
- * Presets page: a System tab of built-in presets and a User tab of the user's
- * own saved setups. Previews are derived directly from each preset's actual
- * layout payload so they always match what applying the preset will do.
- */
+import com.tmwrath.evokb.UserPresetStore.Kind
+
 class PresetSettingsController(private val activity: AppCompatActivity) {
     private class SandboxKeyListener : KeyboardView.KeyListener {
         override fun onKey(key: Char): Boolean = true
@@ -38,6 +29,9 @@ class PresetSettingsController(private val activity: AppCompatActivity) {
         val suggestionBar: Boolean,
         val gestureTyping: Boolean,
         val gestureTrail: Boolean,
+        val fireTrail: Boolean,
+        val glitchTrail: Boolean,
+        val penumbraTrail: Boolean,
         val cursorLens: Boolean,
         val holdDelete: Boolean,
         val numberRow: Boolean,
@@ -65,11 +59,12 @@ class PresetSettingsController(private val activity: AppCompatActivity) {
     private lateinit var userEmpty: View
     private lateinit var systemTab: TextView
     private lateinit var userTab: TextView
-    private lateinit var themeSelectButton: Button
-    private var selectedPreset: PresetCatalog.SettingsPreset = settingsPresets.first()
-    private val previewThemeByPreset = mutableMapOf<String, KeyboardTheme>()
-    private var userTabSelected = false
+    private var kind = Kind.LAYOUT
+    private val userSelected = mutableSetOf<Kind>()
+    private var pendingImport = Kind.LAYOUT
+    private var pendingAll = Kind.LAYOUT
     private var presetPendingExport: UserPresetStore.UserPreset? = null
+    private var selectedLayout: String? = null
     private val exportUserPresetLauncher = activity.registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
     ) { uri: Uri? ->
@@ -104,67 +99,76 @@ class PresetSettingsController(private val activity: AppCompatActivity) {
         userEmpty = activity.findViewById(R.id.preset_user_empty)
         systemTab = activity.findViewById(R.id.btn_preset_tab_system)
         userTab = activity.findViewById(R.id.btn_preset_tab_user)
-        themeSelectButton = activity.findViewById(R.id.btn_preset_theme_select)
-        themeSelectButton.setOnClickListener { showThemePresetSheet(selectedPreset) }
-        systemTab.setOnClickListener { selectTab(showUser = false) }
-        userTab.setOnClickListener { selectTab(showUser = true) }
+        activity.findViewById<View>(R.id.btn_preset_tab_layout).setOnClickListener { kind = Kind.LAYOUT; refresh() }
+        activity.findViewById<View>(R.id.btn_preset_tab_theme).setOnClickListener { kind = Kind.THEME; refresh() }
+        systemTab.setOnClickListener { userSelected.remove(kind); refresh() }
+        userTab.setOnClickListener { userSelected.add(kind); refresh() }
         activity.findViewById<Button>(R.id.btn_save_user_preset).setOnClickListener { promptSaveUserPreset() }
         activity.findViewById<Button>(R.id.btn_import_user_preset).setOnClickListener {
+            pendingImport = kind
             importPresetsLauncher.launch(arrayOf("application/json", "text/*", "application/octet-stream", "*/*"))
         }
         activity.findViewById<Button>(R.id.btn_export_all_user_presets).setOnClickListener {
-            if (UserPresetStore.list(activity).isEmpty()) {
-                Toast.makeText(activity, "No saved setups to export.", Toast.LENGTH_SHORT).show()
+            if (UserPresetStore.list(activity,kind).isEmpty()) {
+                Toast.makeText(activity, "No saved ${kind.label}s to export.", Toast.LENGTH_SHORT).show()
             } else {
-                exportAllPresetsLauncher.launch("evokb-presets-all.json")
+                pendingAll = kind
+                exportAllPresetsLauncher.launch("evokb-${kind.label}s-all.json")
             }
         }
-        renderCards()
-        renderUser()
-        selectTab(userTabSelected)
+        refresh()
     }
 
     fun refresh() {
         if (!::cardList.isInitialized) return
-        renderCards()
-        renderUser()
+        val user = kind in userSelected
+        fun mark(tab: TextView, selected: Boolean) {
+            tab.isSelected = selected
+            if (tab is Button) {
+                tab.alpha = if (selected) 1f else .72f
+                return
+            }
+            tab.setBackgroundResource(if (selected) R.drawable.dk_tab_selected else R.drawable.dk_tab_unselected)
+            tab.setTextColor(activity.getColor(if (selected) R.color.dk_text_primary else R.color.dk_text_secondary))
+        }
+        mark(activity.findViewById(R.id.btn_preset_tab_layout),kind == Kind.LAYOUT)
+        mark(activity.findViewById(R.id.btn_preset_tab_theme),kind == Kind.THEME)
+        activity.findViewById<TextView>(R.id.preset_heading).setText(
+            if (kind == Kind.LAYOUT) R.string.preset_layout_heading else R.string.preset_theme_heading)
+        mark(systemTab,!user)
+        mark(userTab,user)
+        systemContent.visibility = if (user) View.GONE else View.VISIBLE
+        userContent.visibility = if (user) View.VISIBLE else View.GONE
+        cardList.removeAllViews()
+        userList.removeAllViews()
+        if (user) renderUser() else renderCards()
     }
-
-    private fun selectTab(showUser: Boolean) {
-        userTabSelected = showUser
-        systemContent.visibility = if (showUser) View.GONE else View.VISIBLE
-        userContent.visibility = if (showUser) View.VISIBLE else View.GONE
-        systemTab.setBackgroundResource(if (showUser) R.drawable.dk_tab_unselected else R.drawable.dk_tab_selected)
-        systemTab.setTextColor(activity.getColor(if (showUser) R.color.dk_text_secondary else R.color.dk_text_primary))
-        userTab.setBackgroundResource(if (showUser) R.drawable.dk_tab_selected else R.drawable.dk_tab_unselected)
-        userTab.setTextColor(activity.getColor(if (showUser) R.color.dk_text_primary else R.color.dk_text_secondary))
-        if (showUser) renderUser()
-        themeSelectButton.visibility = if (showUser) View.GONE else View.VISIBLE
-    }
-
-    // ---------- System presets ----------
 
     private fun renderCards() {
-        cardList.removeAllViews()
-        settingsPresets.forEach { preset ->
-            val layout = systemLayout(preset.name)
-            cardList.addView(
-                createPresetCard(
-                    title = preset.name,
-                    description = preset.description,
-                    layout = layout,
-                    theme = previewThemeFor(preset.name),
-                    onCardClick = {
-                        selectedPreset = preset
-                        renderCards()
-                    },
-                    onApply = { applySystemPreset(preset) },
-                    onExport = null,
-                    onDelete = null,
-                    selected = preset.name == selectedPreset.name && !userTabSelected
-                )
-            )
+        val current = KeyboardPrefs.exportLayoutJson(activity)
+        val active = KeyboardThemeStore.load(activity)
+        if (kind == Kind.LAYOUT) {
+            settingsPresets.forEach { preset ->
+                val layout = UserPresetStore.previewLayout(activity,systemLayout(preset.name),current)
+                cardList.addView(createPresetCard(preset.name,preset.description,layout,active,null,{
+                    UserPresetStore.apply(activity,UserPresetStore.UserPreset(preset.name,Kind.LAYOUT,layout))
+                    selectedLayout = preset.name
+                    applied(preset.name)
+                },null,null,selectedLayout == preset.name))
+            }
+            return
         }
+        themePresets.forEach { preset ->
+            cardList.addView(createPresetCard(preset.name,preset.description,current,preset.theme,null,{
+                KeyboardThemeStore.save(activity,preset.theme)
+                applied(preset.name)
+            },null,null,active.id == preset.theme.id))
+        }
+    }
+
+    private fun applied(name: String) {
+        refresh()
+        Toast.makeText(activity, "Applied $name · ${if (kind == Kind.THEME) "Layout" else "Theme"} unchanged",Toast.LENGTH_SHORT).show()
     }
 
     private fun systemLayout(name: String): JSONObject = when (name) {
@@ -176,50 +180,52 @@ class PresetSettingsController(private val activity: AppCompatActivity) {
         else -> PresetPayloads.blankSlate()
     }
 
-    private fun applySystemPreset(preset: PresetCatalog.SettingsPreset) {
-        preset.apply(activity)
-        KeyboardThemeStore.save(activity, previewThemeFor(preset.name))
-        selectedPreset = preset
-        renderCards()
-        Toast.makeText(activity, "Applied ${preset.name}", Toast.LENGTH_SHORT).show()
-    }
-
-    // ---------- User presets ----------
-
     private fun renderUser() {
-        userList.removeAllViews()
-        val presets = UserPresetStore.list(activity)
+        val label = kind.label
+        activity.findViewById<Button>(R.id.btn_save_user_preset).text = "Save current $label"
+        activity.findViewById<Button>(R.id.btn_import_user_preset).text = "Import ${label}s"
+        (userEmpty as TextView).text = "No saved ${label}s yet."
+        val presets = UserPresetStore.list(activity,kind)
         userEmpty.visibility = if (presets.isEmpty()) View.VISIBLE else View.GONE
+        if (kind == Kind.THEME) {
+            val row = LinearLayout(activity)
+            fun action(title: String, click: () -> Unit) {
+                row.addView(Button(activity).apply {
+                    text = title; isAllCaps = false
+                    setBackgroundResource(R.drawable.dk_button_secondary)
+                    setOnClickListener { click() }
+                },LinearLayout.LayoutParams(0,-2,1f).apply { if (row.childCount > 0) marginStart = dp(8) })
+            }
+            action("Share active theme") { exportThemeLauncher.launch("evokb-theme.json") }
+            action("Load theme file") { importThemeLauncher.launch(arrayOf("application/json","text/*","*/*")) }
+            userList.addView(row, LinearLayout.LayoutParams(-1,-2).apply { bottomMargin = dp(14) })
+        }
+        val current = KeyboardPrefs.exportLayoutJson(activity)
+        val active = KeyboardThemeStore.load(activity)
         presets.forEach { preset ->
-            userList.addView(
-                createPresetCard(
-                    title = preset.name,
-                    description = "Your saved setup.",
-                    layout = preset.layout,
-                    theme = userPresetTheme(preset),
-                    onCardClick = null,
-                    onApply = { applyUserPreset(preset) },
-                    onExport = { exportUserPreset(preset) },
-                    onDelete = { confirmDeleteUserPreset(preset) },
-                    selected = false
-                )
-            )
+            val layout = if (kind == Kind.LAYOUT) UserPresetStore.previewLayout(activity,preset.data,current)
+                else UserPresetStore.previewLayout(activity,current,preset.data.optJSONObject("presetVisuals") ?: current)
+            val theme = if (kind == Kind.LAYOUT) active else KeyboardThemeStore.themeFromJson(preset.data)
+            userList.addView(createPresetCard(preset.name,"Saved $label",
+                layout,theme,null,{
+                    UserPresetStore.apply(activity,preset)
+                    if (kind == Kind.LAYOUT) selectedLayout = null
+                    applied(preset.name)
+                },{ exportUserPreset(preset) },{ confirmDeleteUserPreset(preset) },false))
         }
     }
 
-    private fun userPresetTheme(preset: UserPresetStore.UserPreset): KeyboardTheme =
-        runCatching { KeyboardThemeStore.themeFromJson(preset.theme) }.getOrDefault(KeyboardThemeStore.load(activity))
-
     private fun promptSaveUserPreset() {
         val input = EditText(activity).apply {
-            hint = "Setup name"
-            setText("My Setup")
+            hint = "${kind.label.replaceFirstChar { it.uppercase() }} name"
+            filters = arrayOf(android.text.InputFilter.LengthFilter(40))
+            setText("My ${kind.label}")
             setSelection(text.length)
             setPadding(dp(16), dp(12), dp(16), dp(12))
         }
         AlertDialog.Builder(activity)
-            .setTitle("Save current setup")
-            .setMessage("Give this setup a name so you can restore its layout, features, and theme later.")
+            .setTitle("Save current ${kind.label}")
+            .setMessage("A matching name replaces only the saved ${kind.label}.")
             .setView(input)
             .setNegativeButton("Cancel", null)
             .setPositiveButton("Save") { _, _ ->
@@ -228,16 +234,13 @@ class PresetSettingsController(private val activity: AppCompatActivity) {
                     Toast.makeText(activity, "Enter a name.", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
-                UserPresetStore.saveCurrent(activity, name)
-                renderUser()
-                Toast.makeText(activity, "Saved \"$name\"", Toast.LENGTH_SHORT).show()
-            }
-            .show()
-    }
-
-    private fun applyUserPreset(preset: UserPresetStore.UserPreset) {
-        UserPresetStore.apply(activity, preset)
-        Toast.makeText(activity, "Applied ${preset.name}", Toast.LENGTH_SHORT).show()
+                runCatching { UserPresetStore.saveCurrent(activity,name,kind) }.onFailure {
+                    Toast.makeText(activity,it.message,Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                refresh()
+                Toast.makeText(activity,"Saved $name",Toast.LENGTH_SHORT).show()
+            }.show()
     }
 
     private fun exportUserPreset(preset: UserPresetStore.UserPreset) {
@@ -248,7 +251,7 @@ class PresetSettingsController(private val activity: AppCompatActivity) {
 
     private fun exportUserPresetTo(uri: Uri, preset: UserPresetStore.UserPreset) {
         runCatching {
-            val json = UserPresetStore.exportPresetJson(preset).toString(2)
+            val json = UserPresetStore.export(listOf(preset)).toString(2)
             activity.contentResolver.openOutputStream(uri)?.use { out ->
                 out.write(json.toByteArray(Charsets.UTF_8))
             } ?: error("Could not open destination")
@@ -261,11 +264,11 @@ class PresetSettingsController(private val activity: AppCompatActivity) {
 
     private fun exportAllPresetsTo(uri: Uri) {
         runCatching {
-            val json = UserPresetStore.exportJson(activity).toString(2)
+            val json = UserPresetStore.export(UserPresetStore.list(activity,pendingAll)).toString(2)
             activity.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
                 ?: error("Could not open destination")
         }.onSuccess {
-            Toast.makeText(activity, "All setups exported.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(activity, "All ${pendingAll.label}s exported.", Toast.LENGTH_SHORT).show()
         }.onFailure {
             Toast.makeText(activity, "Preset export failed.", Toast.LENGTH_SHORT).show()
         }
@@ -275,13 +278,13 @@ class PresetSettingsController(private val activity: AppCompatActivity) {
         runCatching {
             val text = activity.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
                 ?: error("Could not read file")
-            UserPresetStore.import(activity, JSONObject(text))
+            UserPresetStore.import(activity, JSONObject(text), pendingImport)
         }.onSuccess { count ->
             if (count > 0) {
                 Toast.makeText(activity, "Imported $count preset${if (count == 1) "" else "s"}.", Toast.LENGTH_SHORT).show()
-                renderUser()
+                refresh()
             } else {
-                Toast.makeText(activity, "That file isn't a valid preset export.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(activity, "No ${pendingImport.label} presets in that file.", Toast.LENGTH_SHORT).show()
             }
         }.onFailure {
             Toast.makeText(activity, "Preset import failed.", Toast.LENGTH_SHORT).show()
@@ -290,11 +293,11 @@ class PresetSettingsController(private val activity: AppCompatActivity) {
 
     private fun confirmDeleteUserPreset(preset: UserPresetStore.UserPreset) {
         AlertDialog.Builder(activity)
-            .setTitle("Delete \"${preset.name}\"?")
+            .setTitle("Delete ${preset.kind.label} \"${preset.name}\"?")
             .setNegativeButton("Cancel", null)
             .setPositiveButton("Delete") { _, _ ->
-                UserPresetStore.delete(activity, preset.name)
-                renderUser()
+                UserPresetStore.delete(activity, preset)
+                refresh()
             }
             .show()
     }
@@ -315,27 +318,27 @@ class PresetSettingsController(private val activity: AppCompatActivity) {
         val settings = previewSettingsFromLayout(layout)
         return LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(8), 0, dp(8))
+            setBackgroundResource(R.drawable.dk_card_inner)
+            setPadding(dp(14),dp(14),dp(14),dp(14))
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                bottomMargin = dp(5)
-                topMargin = dp(5)
+                bottomMargin = dp(14)
             }
             if (onCardClick != null) setOnClickListener { onCardClick() }
             addView(TextView(activity).apply {
                 text = title
                 setTextColor(activity.getColor(if (selected) R.color.dk_accent else R.color.dk_text_primary))
-                textSize = 18f
+                textSize = 15f
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
             })
             addView(TextView(activity).apply {
                 text = description
                 setTextColor(activity.getColor(R.color.dk_text_secondary))
-                textSize = 13f
+                textSize = 12f
                 setPadding(0, dp(4), 0, dp(10))
                 setLineSpacing(0f, 1.25f)
             })
             addView(createPreview(title, settings, theme, layout, heightDp = 250))
-            addView(TextView(activity).apply {
+            if (kind == Kind.LAYOUT) addView(TextView(activity).apply {
                 text = summaryFor(settings)
                 setTextColor(activity.getColor(R.color.dk_accent))
                 textSize = 12f
@@ -345,7 +348,8 @@ class PresetSettingsController(private val activity: AppCompatActivity) {
                 orientation = LinearLayout.HORIZONTAL
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) }
                 addView(Button(activity).apply {
-                    text = "Apply $title"
+                    text = if (onExport == null) "Apply $title" else "Apply"
+                    contentDescription = "Apply $title"
                     isAllCaps = false
                     setTextColor(activity.getColor(R.color.dk_text_primary))
                     background = activity.getDrawable(R.drawable.dk_button_primary)
@@ -384,8 +388,8 @@ class PresetSettingsController(private val activity: AppCompatActivity) {
         // KeyboardView measures from keyboardHeightDp + enabled optional rows, so
         // keep the preview keyboard block just large enough for the 4 QWERTY rows
         // instead of using a one-size full IME height for every preset.
-        val previewKeyHeightDp = layout.optInt("keyVisualHeightDp", 42).coerceIn(34, 52)
-        val previewRowGapDp = layout.optInt("keyRowGapDp", 5).coerceIn(2, 10)
+        val previewKeyHeightDp = layout.optInt("keyVisualHeightDp",layout.optInt("keyHeightDp",42)).coerceIn(34, 52)
+        val previewRowGapDp = layout.optInt("keyRowGapDp",layout.optInt("rowGapDp",5)).coerceIn(2, 10)
         val previewTextSizeSp = layout.optInt("keyTextSizeSp", 16).coerceIn(12, 22)
         val mainKeyboardDp = (previewKeyHeightDp + previewRowGapDp) * 4
         val enabledRowsDp =
@@ -428,6 +432,9 @@ class PresetSettingsController(private val activity: AppCompatActivity) {
         suggestions = if (settings.suggestionBar) listOf("hello", "help", "helium") else emptyList()
         gestureTypingEnabled = settings.gestureTyping
         gestureTrailEnabled = settings.gestureTrail
+        fireTrail = settings.fireTrail
+        glitchTrail = settings.glitchTrail
+        penumbraTrail = settings.penumbraTrail
         showNumberRow = settings.numberRow
         showNumberRowSymbolHints = layout.optBoolean("numberRowSymbolHintsEnabled", false)
         widerSpacebar = layout.optBoolean("widerSpacebarEnabled", false)
@@ -456,6 +463,9 @@ class PresetSettingsController(private val activity: AppCompatActivity) {
         suggestionBar = j.optBoolean("suggestionBarEnabled", false),
         gestureTyping = j.optBoolean("gestureTypingEnabled", false),
         gestureTrail = j.optBoolean("gestureTrailEnabled", false),
+        fireTrail = j.optBoolean("fireTrail", false),
+        glitchTrail = j.optBoolean("glitchTrail", false),
+        penumbraTrail = j.optBoolean("penumbraTrail", false),
         cursorLens = j.optBoolean("cursorLensEnabled", false),
         holdDelete = j.optBoolean("holdDeleteEnabled", false),
         numberRow = j.optBoolean("numberRowEnabled", false),
@@ -473,119 +483,6 @@ class PresetSettingsController(private val activity: AppCompatActivity) {
         sound = j.optBoolean("soundOnKeypress", false),
         vibrate = j.optBoolean("vibrateOnKeypress", false)
     )
-
-    private fun showThemePresetSheet(preset: PresetCatalog.SettingsPreset) {
-        val dialog = BottomSheetDialog(activity)
-        val content = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(12), dp(18), dp(18))
-        }
-        content.addView(TextView(activity).apply {
-            text = "Themes"
-            setTextColor(activity.getColor(R.color.dk_text_primary))
-            textSize = 16f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setPadding(0, 0, 0, dp(4))
-        })
-        content.addView(TextView(activity).apply {
-            text = "Tap to preview on every card. Long-press to apply just that theme to your keyboard — your layout stays the same."
-            setTextColor(activity.getColor(R.color.dk_text_secondary))
-            textSize = 13f
-            setLineSpacing(0f, 1.2f)
-            setPadding(0, 0, 0, dp(12))
-        })
-        themePresets.forEach { themePreset ->
-            content.addView(createThemePresetRow(preset, themePreset))
-        }
-        // Theme-only share / import: moves just colors/effects/fonts/borders, never the layout.
-        content.addView(LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) }
-            addView(Button(activity).apply {
-                text = "Share theme"
-                isAllCaps = false
-                setTextColor(activity.getColor(R.color.dk_text_primary))
-                background = activity.getDrawable(R.drawable.dk_button_secondary)
-                setOnClickListener {
-                    dialog.dismiss()
-                    exportThemeLauncher.launch("evokb-theme.json")
-                }
-            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(Button(activity).apply {
-                text = "Import theme"
-                isAllCaps = false
-                setTextColor(activity.getColor(R.color.dk_text_primary))
-                background = activity.getDrawable(R.drawable.dk_button_secondary)
-                setOnClickListener {
-                    dialog.dismiss()
-                    importThemeLauncher.launch(arrayOf("application/json", "text/*", "application/octet-stream", "*/*"))
-                }
-            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(10) })
-        })
-        dialog.setContentView(ScrollView(activity).apply { addView(content) })
-        dialog.setOnShowListener {
-            dialog.window?.let { window ->
-                window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-                window.setDimAmount(0f)
-            }
-        }
-        dialog.show()
-    }
-
-    private fun createThemePresetRow(
-        settingsPreset: PresetCatalog.SettingsPreset,
-        themePreset: PresetCatalog.ThemePreset
-    ): View {
-        val bg = themePreset.theme.keyboardBackgroundColor ?: Color.WHITE
-        val text = themePreset.theme.globalKeyStyle.textColor ?: readableTextColorFor(bg)
-        val border = themePreset.theme.globalKeyStyle.borderColor ?: activity.getColor(R.color.dk_accent)
-        return LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(18).toFloat()
-                setColor(bg)
-                setStroke(dp(1), border)
-            }
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                bottomMargin = dp(10)
-            }
-            setOnClickListener {
-                settingsPresets.forEach { preset ->
-                    previewThemeByPreset[preset.name] = themePreset.theme
-                }
-                renderCards()
-            }
-            // Long-press = "I like how that looks, keep my layout": apply the theme only.
-            setOnLongClickListener { applyThemeOnly(themePreset, it); true }
-            addView(TextView(activity).apply {
-                this.text = "○ ${themePreset.name}"
-                setTextColor(text)
-                textSize = 18f
-            })
-            addView(TextView(activity).apply {
-                this.text = themePreset.description
-                setTextColor(text)
-                alpha = 0.88f
-                textSize = 14f
-                setPadding(0, dp(6), 0, 0)
-            })
-        }
-    }
-
-    /**
-     * Long-press path: apply ONLY the theme (colors, effects, fonts, borders) to the keyboard and
-     * leave the current layout preset — rows, spacing, numpad, action bar — untouched. The keyboard
-     * reads this on its next show via KeyboardThemeStore.load. Previews are synced so the cards match.
-     */
-    private fun applyThemeOnly(themePreset: PresetCatalog.ThemePreset, anchor: View) {
-        anchor.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-        KeyboardThemeStore.save(activity, themePreset.theme)
-        settingsPresets.forEach { previewThemeByPreset[it.name] = themePreset.theme }
-        renderCards()
-        Toast.makeText(activity, "Applied ${themePreset.name} theme — layout unchanged", Toast.LENGTH_SHORT).show()
-    }
 
     private fun exportThemeTo(uri: Uri) {
         runCatching {
@@ -612,23 +509,18 @@ class PresetSettingsController(private val activity: AppCompatActivity) {
             }
             ConfigBackup.import(activity, text)
         }.onSuccess {
-            val applied = KeyboardThemeStore.load(activity)
-            settingsPresets.forEach { previewThemeByPreset[it.name] = applied }
-            renderCards()
+            refresh()
             Toast.makeText(activity, "Theme imported — layout unchanged.", Toast.LENGTH_SHORT).show()
         }.onFailure { e ->
             Toast.makeText(activity, e.message ?: "Theme import failed.", Toast.LENGTH_LONG).show()
         }
     }
 
-    private fun previewThemeFor(presetName: String): KeyboardTheme =
-        previewThemeByPreset[presetName] ?: KeyboardThemeStore.load(activity)
-
     private fun summaryFor(settings: PreviewSettings): String {
         val enabled = buildList {
             if (settings.suggestionBar) add("Suggestions")
             if (settings.gestureTyping) add("Swipe")
-            if (settings.gestureTrail) add("Swipe Trail")
+            if (settings.gestureTrail) add(if (settings.fireTrail) "Fire Trail" else if (settings.penumbraTrail) "Penumbra Trail" else if (settings.glitchTrail) "Glitch Trail" else "Swipe Trail")
             if (settings.autocorrect) add("Autocorrect")
             if (settings.speechToText) add("STT")
             if (settings.numberRow) add("Number Row")
@@ -647,14 +539,6 @@ class PresetSettingsController(private val activity: AppCompatActivity) {
             if (settings.vibrate) add("Vibrate")
         }
         return if (enabled.isEmpty()) "Optional helpers off" else enabled.joinToString("  •  ")
-    }
-
-    private fun readableTextColorFor(background: Int): Int {
-        val r = Color.red(background) / 255.0
-        val g = Color.green(background) / 255.0
-        val b = Color.blue(background) / 255.0
-        val luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
-        return if (luminance > 0.55) Color.parseColor("#FF111827") else Color.WHITE
     }
 
     private fun dp(value: Int): Int = (value * activity.resources.displayMetrics.density).toInt()

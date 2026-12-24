@@ -1,0 +1,16 @@
+<resources>
+    <string name="panel_animation_title">Panel animation</string>
+    <string name="panel_animation_current">Panel animation: %1$s</string>
+    <string-array name="panel_animation_names">
+        <item>Slide from bottom</item>
+        <item>Slide from top</item>
+        <item>Slide from left</item>
+        <item>Slide from right</item>
+        <item>Fade in</item>
+        <item>Fade out</item>
+        <item>Dots</item>
+        <item>Glitch</item>
+        <item>Penumbra</item>
+        <item>Off</item>
+    </string-array>
+</resources>
