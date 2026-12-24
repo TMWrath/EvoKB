@@ -131,25 +131,16 @@ Open **Notes** or **Calc** from the keyboard’s Action bar without leaving the 
 
 ## Theming showcase
 
-These recordings show three native key effects as words are tapped in EvoKB’s Test screen.
+These three recordings from EvoKB’s **Test** screen pair key effects with different colors and borders. Select a name to watch the full-resolution MP4.
 
-### Blood
+<p align="center">
+  <strong><a href="media/theme-showcase/tonights-the-night.mp4">Blood</a></strong><br>
+  <img src="media/theme-showcase/tonights-the-night.gif" alt="Blood-red letters on white keys while typing “tonight’s the night”" width="400">
+</p>
 
-Blood-red lettering on white keys as “tonight’s the night” is typed. [Watch the MP4](media/theme-showcase/tonights-the-night.mp4).
-
-![Blood typing demonstration](media/theme-showcase/tonights-the-night.gif)
-
-### Cyberpunk Neon · Signal Loss
-
-Cyan lettering and hot-pink outlines glitch as “signal lost” is typed. [Watch the MP4](media/theme-showcase/signal-loss.mp4).
-
-![Cyberpunk Neon · Signal Loss typing demonstration](media/theme-showcase/signal-loss.gif)
-
-### Gamer RGB · RGB Lyfe
-
-Rainbow lettering cycles across black keys while typing “ready player one.” [Watch the MP4](media/theme-showcase/gamer-rgb.mp4).
-
-![Gamer RGB · RGB Lyfe typing demonstration](media/theme-showcase/gamer-rgb.gif)
+| **[Cyberpunk Neon · Signal Loss](media/theme-showcase/signal-loss.mp4)** | **[Gamer RGB · RGB Lyfe](media/theme-showcase/gamer-rgb.mp4)** |
+| :---: | :---: |
+| ![Cyan letters and pink outlines glitch while typing “signal lost”](media/theme-showcase/signal-loss.gif) | ![Rainbow letters cycle across black keys while typing “ready player one”](media/theme-showcase/gamer-rgb.gif) |
 
 ## Build from source
 
