@@ -755,15 +755,7 @@
                     android:textColor="@color/dk_text_primary"
                     android:background="@drawable/dk_button_primary" />
 
-                <Button
-                    android:id="@+id/btn_rhotacism_trainer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/open_rhotacism_trainer"
-                    android:textAllCaps="false"
-                    android:textColor="@color/dk_text_primary"
-                    android:background="@drawable/dk_button_primary" />
+
 
             </LinearLayout>
 
@@ -1115,10 +1107,34 @@
                         android:layout_weight="1"
                         android:orientation="vertical">
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Speech to Text" android:textColor="@color/dk_text_primary" android:textSize="15sp" android:textStyle="bold" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Mic button dictation using Android offline-preferred speech, with EvoKB rhotacism cleanup before insertion." android:textColor="@color/dk_text_secondary" android:textSize="12sp" android:lineSpacingMultiplier="1.25" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Clean up microphone audio and transcribe with Whistle entirely on this device." android:textColor="@color/dk_text_secondary" android:textSize="12sp" android:lineSpacingMultiplier="1.25" />
                     </LinearLayout>
                     <androidx.appcompat.widget.SwitchCompat android:id="@+id/sw_speech_to_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" />
                 </LinearLayout>
+                <LinearLayout android:layout_marginTop="14dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Rhotacism Trainer" android:textColor="@color/dk_text_primary" android:textSize="15sp" android:textStyle="bold" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Use saved R-word hints and taught corrections for dictation. Turning this off keeps your samples." android:textColor="@color/dk_text_secondary" android:textSize="12sp" android:lineSpacingMultiplier="1.25" />
+                    </LinearLayout>
+                    <androidx.appcompat.widget.SwitchCompat android:id="@+id/sw_trainer" android:contentDescription="Rhotacism Trainer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" />
+                </LinearLayout>
+                <Button android:visibility="gone"
+                    android:id="@+id/btn_rhotacism_trainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/open_rhotacism_trainer"
+                    android:textAllCaps="false"
+                    android:textColor="@color/dk_text_primary"
+                    android:background="@drawable/dk_button_primary" />
                 <Button android:id="@+id/btn_request_mic_permission" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Enable microphone permission" android:textAllCaps="false" android:textColor="@color/dk_text_primary" android:background="@drawable/dk_button_secondary" />
             </LinearLayout>
             <LinearLayout

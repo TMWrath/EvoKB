@@ -1,0 +1,25 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const asset = name => readFileSync(new URL('../../app/src/main/assets/voice/'+name, import.meta.url));
+const page = asset('page.js').toString().split('// evokb-whistle-page.js\n')[1];
+const audio = (hz,gain=9000) => Int16Array.from({length:9600},(_,i)=>gain*Math.sin(2*Math.PI*hz*i/16000));
+const api = Function('fetch','window',page+`
+return typeof fingerprint==='function' ? {fingerprint,matchVoice,chooseMatch} : null`)(async()=>({ok:true,arrayBuffer:()=>asset('cleanup.wasm')}),{});
+assert.ok(api,'trainer must derive features from recorded sound');
+const {fingerprint,matchVoice,chooseMatch} = api;
+const phrase='reading writing and arithmetic';
+const scores=new Map([['reading',0.04],['writing',0.05],[phrase,0.12]]);
+assert.equal(chooseMatch(scores),phrase);
+assert.equal(chooseMatch(new Map([...scores,['riding',0.06]])),null);
+assert.equal(chooseMatch(new Map([...scores,[phrase,0.2]])),null);
+assert.equal(fingerprint(new Int16Array(9600)),null);
+const a = fingerprint(audio(440)), b = fingerprint(audio(1600));
+assert.notDeepEqual(a,b);
+const refs = [['first',a],['second',b]];
+assert.equal(await matchVoice(audio(440,3000),refs),'first');
+assert.equal(await matchVoice(audio(1600),refs),'second');
+assert.equal(await matchVoice(audio(3200),refs),null);
+assert.equal(await matchVoice(audio(440),[['first',a],['second',a]]),null);
+assert.equal(await matchVoice(audio(440),[]),null);
+assert.equal(await matchVoice(new Int16Array(4800),refs),null);
+console.log('Acoustic: signal, silence, gain, different label, unknown, tie, disabled OK');

@@ -5,6 +5,22 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class UserWordLearningEngineTest {
+    @Test fun repeatedNearMissesAreNotVocabularyAndDecayIsIdempotent() {
+        val english = setOf("something", "because", "the")
+        for (word in listOf("somthing", "becuase", "thw"))
+            assertEquals(true, UserWordLearningEngine.likelyTypo(word, english))
+        assertEquals(false, UserWordLearningEngine.likelyTypo("aphelion", english))
+        val stats = mapOf("test" to UserWordLearningEngine.Stat(16, 1))
+        val once = UserWordLearningEngine.pruneDecay(stats, 61)
+        assertEquals(4, once.getValue("test").count)
+        assertEquals(once, UserWordLearningEngine.pruneDecay(once, 61))
+    }
+
+    @Test fun fourMistakesCannotBecomeProtectedOrTargets() {
+        val words = mapOf("speling" to 4)
+        assertEquals(emptySet<String>(), UserWordLearningEngine.protectedWords(words))
+        assertNull(UserWordLearningEngine.autocorrectCandidate("spelingg", words))
+    }
     @Test
     fun ranksFrequentlyTypedWordsAboveDictionaryOrder() {
         var learned = emptyMap<String, Int>()
@@ -27,7 +43,7 @@ class UserWordLearningEngineTest {
 
     @Test
     fun learnedWordCanAutocorrectOneLetterMiss() {
-        val learned = mapOf("customword" to 4)
+        val learned = mapOf("customword" to 8)
 
         assertEquals("customword", UserWordLearningEngine.autocorrectCandidate("customworf", learned))
     }
@@ -41,7 +57,7 @@ class UserWordLearningEngineTest {
 
     @Test
     fun oneAccidentalUseDoesNotProtectAMisspellingFromProofreading() {
-        val learned = mapOf("speling" to 1, "Tyler" to 4)
+        val learned = mapOf("speling" to 1, "Tyler" to 8)
 
         assertEquals(setOf("tyler"), UserWordLearningEngine.protectedWords(learned))
     }

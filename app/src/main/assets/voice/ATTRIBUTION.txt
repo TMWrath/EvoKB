@@ -1,5 +1,7 @@
 Offline dictation in EvoKB
 
+Microphone cleanup and acoustic template matching: EvoKB, Apache-2.0. No external DSP library. Source: tools/voice/cleanup.rs, acoustic.rs and evokb-whistle-page.js.
+
 Whistle speech model and Needle WebAssembly runtime — Cactus Compute
 Independent wrapper — cactus-needle 0.3.0
 License for all three: Apache License, Version 2.0

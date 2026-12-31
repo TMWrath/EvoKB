@@ -26,6 +26,33 @@ class DictionarySettingsController(
     private val density get() = resources.displayMetrics.density
 
     fun bind() {
+        findViewById<SwitchCompat>(R.id.sw_adaptive_learning).apply {
+            isChecked = KeyboardPrefs.adaptiveLearning(activity)
+            setOnCheckedChangeListener { _, enabled -> KeyboardPrefs.setAdaptiveLearning(activity, enabled) }
+        }
+        findViewById<Button>(R.id.review_learning).setOnClickListener {
+            val words = KeyboardPrefs.storedWords(activity)
+            val model = KeyboardPrefs.storedLearning(activity)
+            val items = buildList<String> {
+                words.entries.sortedByDescending { it.value }.forEach { add("Word · ${it.key} × ${it.value}") }
+                model.pending.forEach { (from, targets) ->
+                    targets.forEach { (to, count) -> add("Correction · $from → $to × $count") }
+                }
+                model.rejected.forEach { add("Temporary undo · ${it.replace(":", " → ")}") }
+                if (isEmpty()) add("No learned history")
+            }
+            AlertDialog.Builder(activity).setTitle("Learned history")
+                .setItems(items.toTypedArray(), null).setPositiveButton("Close", null).show()
+        }
+        findViewById<Button>(R.id.reset_learning).setOnClickListener {
+            AlertDialog.Builder(activity).setTitle("Reset adaptive learning?")
+                .setMessage("Permanently erase learned words, corrections and undos. Your custom dictionary, phrases and settings stay as they are.")
+                .setNegativeButton("Cancel", null).setPositiveButton("Reset") { _, _ ->
+                    KeyboardPrefs.resetAdaptiveLearning(activity)
+                    Toast.makeText(activity, "Learned history cleared", Toast.LENGTH_SHORT).show()
+                }.show()
+        }
+
         findViewById<SwitchCompat>(R.id.sw_user_dictionary).apply {
             isChecked = UserPhraseStore.isEnabled(this@DictionarySettingsController)
             setOnCheckedChangeListener { _, checked ->

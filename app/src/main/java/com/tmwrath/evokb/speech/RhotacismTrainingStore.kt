@@ -28,6 +28,12 @@ object RhotacismTrainingStore {
 
     val defaultPairs = listOf(
         PairSpec(
+            id = "room_vs_zoom",
+            labels = listOf("room", "zoom"),
+            cue = "Practice the initial R sound in room",
+            prompts = listOf("Please leave the room.", "Zoom in on the map.")
+        ),
+        PairSpec(
             id = "work_vs_walk",
             labels = listOf("work", "walk"),
             cue = "walk has a stronger L/lateral cue; work is duller/less lateral",
@@ -116,7 +122,9 @@ object RhotacismTrainingStore {
         val obj = samples.getJSONObject(index)
         val audioFile = obj.optString("audioFile", "")
         if (audioFile.isNotBlank()) {
-            File(sampleDir(context), audioFile).delete()
+            val dir = sampleDir(context).canonicalFile
+            val file = File(dir, audioFile)
+            if (file.extension == "m4a" && file.canonicalFile.parentFile == dir) file.delete()
         }
         val newSamples = JSONArray()
         for (i in 0 until samples.length()) {
@@ -235,6 +243,7 @@ object RhotacismTrainingStore {
     }
 
     private fun writeSamplesJson(context: Context, samples: JSONArray) {
+        AcousticProfile.clear(context)
         File(sampleDir(context), SAMPLE_INDEX).writeText(samples.toString(2))
     }
 }

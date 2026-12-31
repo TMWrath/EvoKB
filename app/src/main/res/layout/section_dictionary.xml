@@ -135,4 +135,19 @@
         android:text="@string/user_dictionary_clear"
         android:textAllCaps="false"
         android:textColor="@color/dk_text_primary" />
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/sw_adaptive_learning"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:minHeight="48dp" android:textColor="@color/dk_text_primary"
+        android:text="Adaptive learning" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="@color/dk_text_secondary" android:textSize="13sp"
+        android:text="Learn words, corrections and undos on this device. Turn off to stop learning and ignore saved history without erasing it." />
+    <Button android:id="@+id/review_learning" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textAllCaps="false"
+        android:text="Review learned history" />
+    <Button android:id="@+id/reset_learning" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textAllCaps="false"
+        android:textColor="@color/dk_text_primary" android:background="@drawable/dk_button_danger"
+        android:text="Reset adaptive learning" />
 </LinearLayout>

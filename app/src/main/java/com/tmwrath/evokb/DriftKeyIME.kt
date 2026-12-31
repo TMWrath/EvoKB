@@ -655,6 +655,7 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
     private var lastArrowLeftMs = 0L
     private var lastArrowRightMs = 0L
     private var speechEngine: SpeechEngine? = null
+    private var transcribing = false
     private val mainHandler = Handler(Looper.getMainLooper())
     private val suggestionRefreshRunnable = Runnable { refreshSuggestionBar() }
     // Re-reads the text-before-cursor shadow off the hot path (breaker-protected) after
@@ -703,7 +704,16 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
     private var lastSelectionBackspaceMs = 0L
     @Volatile private var cachesWarmStarted = false
     @Volatile private var cachesWarmComplete = false
-    private val keyboardPrefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+    private val keyboardPrefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == KeyboardPrefs.ADAPTIVE || key == KeyboardPrefs.RESET_GENERATION || key == null) {
+            learnedUserWords = KeyboardPrefs.getLearnedUserWords(this)
+            personalLearningData = KeyboardPrefs.getPersonalLearning(this)
+            pendingManualCorrectionFrom = null
+            suppressAutocorrectForWord = null
+            lastAutocorrect = null
+            clearSuggestionSession()
+            if (suggestionViewActive) refreshSuggestionBarSoon()
+        }
         applyKeyboardPrefs()
     }
     private val clipboardChangedListener = ClipboardManager.OnPrimaryClipChangedListener {
@@ -744,10 +754,7 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
      */
     private fun runStartupMaintenance() {
         Thread {
-            runCatching { KeyboardPrefs.pruneLearnedUserWords(this) }
             runCatching { ClipboardStore.pruneExpired(this) }
-            val refreshed = runCatching { KeyboardPrefs.getLearnedUserWords(this) }.getOrNull()
-            if (refreshed != null) mainHandler.post { learnedUserWords = refreshed }
         }.start()
     }
 
@@ -787,6 +794,7 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
     override fun onCreateInputView(): View {
         if (::keyboardView.isInitialized) keyboardView.videoAllowed = false
         keyboardView = KeyboardView(this).apply {
+            speechProcessing = transcribing
             keyListener = this@DriftKeyIME
             toolbarListener = this@DriftKeyIME
             cursorControlListener = this@DriftKeyIME
@@ -1139,6 +1147,8 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         if (::keyboardView.isInitialized) keyboardView.cancelPanelMotion()
         super.onStartInputView(info, restarting)
+        if (cachesWarmComplete && KeyboardPrefs.adaptiveLearning(this) &&
+            lastCleanDay != UserWordLearningEngine.dayOf(System.currentTimeMillis())) Thread { cleanLearning() }.start()
         if (::keyboardView.isInitialized) keyboardView.videoAllowed = true
         if (!restarting && ::keyboardView.isInitialized) {
             keyboardView.clearTrailEffects()
@@ -1967,12 +1977,25 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
         mainHandler.postDelayed(suggestionRefreshRunnable, SUGGESTION_REFRESH_DEBOUNCE_MS)
     }
 
-    private fun recordLearnedWord(rawWord: String, boost: Int = 1) {
+    private fun suspectWord(word: String): Boolean = word in DIRECT_AUTOCORRECT_OVERRIDES ||
+        PersonalCorrectionEngine.autocorrectCandidate(word) != null ||
+        (word !in suggestionWordSet && UserWordLearningEngine.likelyTypo(word, commonAutocorrectRank.keys))
+
+    @Volatile private var lastCleanDay = -1
+    private fun cleanLearning() {
+        if (!KeyboardPrefs.adaptiveLearning(this)) return
+        lastCleanDay = UserWordLearningEngine.dayOf(System.currentTimeMillis())
+        KeyboardPrefs.pruneLearnedUserWords(this, ::suspectWord) {
+            learnedUserWords = KeyboardPrefs.getLearnedUserWords(this)
+            invalidateSuggestionCache()
+        }
+    }
+
+    private fun recordLearnedWord(rawWord: String) {
         val normalized = UserWordLearningEngine.normalizeWord(rawWord)
         if (normalized.length !in 2..24 || !isSafeForLearning()) return
-        repeat(boost.coerceIn(1, 6)) {
-            learnedUserWords = KeyboardPrefs.recordLearnedUserWord(this, normalized)
-        }
+        if (!KeyboardPrefs.adaptiveLearning(this) || !rawWord.all { it.isLetter() } || suspectWord(normalized)) return
+        learnedUserWords = KeyboardPrefs.recordLearnedUserWord(this, normalized)
         invalidateSuggestionCache()
     }
 
@@ -2181,6 +2204,8 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
             }
             commonAutocorrectRank = rankedTargets
             cachesWarmComplete = true
+            cleanLearning()
+
         }.start()
     }
 
@@ -2312,16 +2337,12 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
             val committed = ic.commitText(" ", 1)
             onContextCommitted(" ")
             ic.endBatchEdit()
-            // After a correction the shadow already holds the replacement, so the learned
-            // word comes from the shadow — no post-commit app read.
-            val learnWord = if (corrected) {
-                inputContextBefore.trimEnd().takeLastWhile { it.isLetter() || it == '\'' }
-            } else rawBeforeSpace
-            recordLearnedWord(learnWord)
+            // Automatic replacements are not user confirmations.
+            if (committed && !corrected) recordLearnedWord(rawBeforeSpace)
             updateMirrorInputField()
             lastSpaceTapMs = now
             // Manual correction v1: detect "type word → backspace immediately → type similar word"
-            if (!corrected && isSafeForLearning()) {
+            if (committed && !corrected && isSafeForLearning() && KeyboardPrefs.adaptiveLearning(this)) {
                 val normRaw = PersonalLearningEngine.normalize(rawBeforeSpace)
                 val prev = pendingManualCorrectionFrom
                 if (prev != null && firstKeyAfterSpaceWasBackspace &&
@@ -2440,12 +2461,12 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
         lastAutocorrect = null
         if (undone) {
             suppressAutocorrectForWord = correction.original.lowercase().filter { it in 'a'..'z' }
-            recordLearnedWord(correction.original, boost = 4)
-            // Persist rejection so this pair is suppressed across sessions
-            personalLearningData = PersonalLearningEngine.recordRejection(
-                personalLearningData, correction.original, correction.replacement
-            )
-            KeyboardPrefs.savePersonalLearning(this, personalLearningData)
+            if (isSafeForLearning() && KeyboardPrefs.adaptiveLearning(this)) {
+                personalLearningData = PersonalLearningEngine.recordRejection(
+                    personalLearningData, correction.original, correction.replacement
+                )
+                KeyboardPrefs.savePersonalLearning(this, personalLearningData)
+            }
             // Reset manual correction tracking — undo is a different flow
             pendingManualCorrectionFrom = null
             isNextKeyFirstAfterSpaceCommit = false
@@ -3089,7 +3110,7 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
         if (!smartTypingField()) return
         val ic = currentInputConnection ?: return
         if (undoLastAutocorrect(ic)) {
-            Toast.makeText(this, "Correction undone and learned", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Correction undone", Toast.LENGTH_SHORT).show()
             updateMirrorInputField()
             refreshSuggestionBarSoon()
             return
@@ -3101,17 +3122,14 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
             normalized.isNotBlank() && normalized != current
         }
         if (current.isNotBlank() && badSuggestion != null && isSafeForLearning()) {
-            personalLearningData = PersonalLearningEngine.recordRejection(
-                personalLearningData, current, badSuggestion
-            )
-            KeyboardPrefs.savePersonalLearning(this, personalLearningData)
+            if (KeyboardPrefs.adaptiveLearning(this)) {
+                personalLearningData = PersonalLearningEngine.recordRejection(personalLearningData, current, badSuggestion)
+                KeyboardPrefs.savePersonalLearning(this, personalLearningData)
+            }
             suppressAutocorrectForWord = current
-            recordLearnedWord(rawCurrent.ifBlank { current }, boost = 4)
-            customDictionaryEntries = KeyboardPrefs.addCustomDictionaryEntry(this, rawCurrent.ifBlank { current })
-            Toast.makeText(this, "Suggestion hidden and entry added", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Suggestion dismissed", Toast.LENGTH_SHORT).show()
             refreshSuggestionBarSoon()
         } else if (rawCurrent.length in 2..80 && isSafeForLearning()) {
-            recordLearnedWord(rawCurrent, boost = 4)
             customDictionaryEntries = KeyboardPrefs.addCustomDictionaryEntry(this, rawCurrent)
             Toast.makeText(this, "Entry added to dictionary", Toast.LENGTH_SHORT).show()
             refreshSuggestionBarSoon()
@@ -3184,6 +3202,11 @@ class DriftKeyIME : InputMethodService(), KeyboardView.KeyListener, KeyboardView
                     if (::keyboardView.isInitialized) keyboardView.speechListening = true
                     Toast.makeText(this@DriftKeyIME, "Listening…", Toast.LENGTH_SHORT).show()
                 }
+            }
+
+            override fun onProcessingChanged(active: Boolean) {
+                transcribing = active
+                if (::keyboardView.isInitialized) keyboardView.speechProcessing = active
             }
 
             override fun onListeningStopped() {

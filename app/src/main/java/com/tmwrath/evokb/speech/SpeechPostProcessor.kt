@@ -92,7 +92,7 @@ object SpeechPostProcessor {
      * learned in the Rhotacism Trainer applies immediately.
      */
     fun process(context: Context, raw: String): String =
-        process(raw, RhotacismCorrections.all(context))
+        if (com.tmwrath.evokb.KeyboardPrefs.trainerEnabled(context)) process(raw, RhotacismCorrections.all(context)) else raw
 
     private fun process(raw: String, userCorrections: Map<String, String>): String {
         if (raw.isBlank()) return raw

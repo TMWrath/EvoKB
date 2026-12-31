@@ -9,6 +9,14 @@ import org.junit.Test
 
 class PersonalLearningEngineTest {
 
+    @Test fun rejectionExpiresAndConfirmationRestoresThePair() {
+        val rejected = PersonalLearningEngine.recordRejection(empty, "teh", "the")
+        val confirmed = PersonalLearningEngine.recordCandidate(rejected, "teh", "the")
+        assertFalse(PersonalLearningEngine.isRejected(confirmed, "teh", "the"))
+        assertFalse(PersonalLearningEngine.isRejected(PersonalLearningEngine.decode("r:teh:the"), "teh", "the"))
+        assertFalse(PersonalLearningEngine.isRejected(PersonalLearningEngine.decode("r:teh:the:1"), "teh", "the"))
+    }
+
     private val empty = PersonalLearningEngine.LearningData()
 
     @Test

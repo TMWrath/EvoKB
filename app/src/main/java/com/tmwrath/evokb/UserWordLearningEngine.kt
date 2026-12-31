@@ -4,7 +4,7 @@ package com.tmwrath.evokb
 object UserWordLearningEngine {
     private const val MAX_WORDS = 2_000
     private const val MAX_COUNT = 9_999
-    private const val TRUSTED_WORD_MIN_COUNT = 4
+    private const val TRUSTED_WORD_MIN_COUNT = 8
 
     data class LearnedWord(val word: String, val count: Int)
 
@@ -88,8 +88,9 @@ object UserWordLearningEngine {
                 out[word] = stat
                 continue
             }
-            val decayed = stat.count / 2
-            if (decayed > 0) out[word] = stat.copy(count = decayed)
+            val periods = (nowDay - stat.lastUsedDay) / DECAY_AGE_DAYS
+            val decayed = stat.count ushr periods.coerceAtMost(30)
+            if (decayed > 0) out[word] = stat.copy(count = decayed, lastUsedDay = stat.lastUsedDay + periods * DECAY_AGE_DAYS)
             // else: fully decayed -> evicted
         }
         return out
@@ -126,6 +127,21 @@ object UserWordLearningEngine {
             .toList()
     }
 
+    // Check single edits against common English, never scan the whole vocabulary on Space.
+    fun likelyTypo(word: String, common: Set<String>): Boolean {
+        if (word in common || word.length !in 2..24) return false
+        for (i in 0..word.length) {
+            val left = word.take(i)
+            val right = word.drop(i)
+            if (i < word.length && left + right.drop(1) in common) return true
+            if (right.length >= 2 && left + right[1] + right[0] + right.drop(2) in common) return true
+            for (c in 'a'..'z') {
+                if (left + c + right in common || (right.isNotEmpty() && left + c + right.drop(1) in common)) return true
+            }
+        }
+        return false
+    }
+
     fun isTrusted(words: Map<String, Int>, normalized: String): Boolean =
         (words[normalized] ?: 0) >= TRUSTED_WORD_MIN_COUNT
 
@@ -140,7 +156,7 @@ object UserWordLearningEngine {
         val clean = normalizeWord(word)
         if (clean.length < 3 || clean in words) return null
         return rankedWords(words).asSequence()
-            .filter { it.count >= 4 }
+            .filter { it.count >= TRUSTED_WORD_MIN_COUNT }
             .filter { kotlin.math.abs(it.word.length - clean.length) <= 1 }
             .mapNotNull { learned ->
                 val distance = editDistanceAtMost(clean, learned.word, 1)

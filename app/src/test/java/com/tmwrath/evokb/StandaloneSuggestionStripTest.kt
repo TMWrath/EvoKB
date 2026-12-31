@@ -59,6 +59,37 @@ class StandaloneSuggestionStripTest {
         worker = ReflectionHelpers.getField(ime, "suggestionExecutor")
     }
 
+    @Test fun spaceUndoDoesNotTeachEitherSpelling() {
+        KeyboardPrefs.setAutocorrectEnabled(ime, true)
+        KeyboardPrefs.setSentenceCapitalizationEnabled(ime, false)
+        ReflectionHelpers.setField(ime, "inputContextValid", true)
+        for (key in "teh ") ime.onKey(key)
+        assertEquals("the ", field.text.toString())
+        ime.onFixLastCorrectionRequested()
+        assertEquals("teh", field.text.toString().trim())
+        assertTrue(KeyboardPrefs.getLearnedUserWords(ime).isEmpty())
+    }
+
+    @Test fun pauseAndResetAreIsolatedFromExplicitWords() {
+        KeyboardPrefs.addCustomDictionaryEntry(ime, "EvoKB")
+        UserPhraseStore.addEntry(ime, "My phrase")
+        KeyboardPrefs.recordLearnedUserWord(ime, "something")
+        KeyboardPrefs.savePersonalLearning(ime, PersonalLearningEngine.recordRejection(
+            PersonalLearningEngine.LearningData(), "teh", "the"))
+        KeyboardPrefs.setAdaptiveLearning(ime, false)
+        KeyboardPrefs.recordLearnedUserWord(ime, "mistake")
+        assertTrue(KeyboardPrefs.getLearnedUserWords(ime).isEmpty())
+        assertTrue(KeyboardPrefs.getPersonalLearning(ime).rejected.isEmpty())
+        assertEquals(mapOf("something" to 1), KeyboardPrefs.storedWords(ime))
+        KeyboardPrefs.resetAdaptiveLearning(ime)
+        assertFalse(KeyboardPrefs.adaptiveLearning(ime))
+        KeyboardPrefs.setAdaptiveLearning(ime, true)
+        assertTrue(KeyboardPrefs.getLearnedUserWords(ime).isEmpty())
+        assertTrue(KeyboardPrefs.getPersonalLearning(ime).rejected.isEmpty())
+        assertTrue(KeyboardPrefs.getCustomDictionaryEntries(ime).any { it.equals("EvoKB", true) })
+        assertTrue("My phrase" in UserPhraseStore.getEntries(ime))
+    }
+
     @After fun close() { worker.shutdownNow() }
 
     private fun tap(p: PointF) {
@@ -132,7 +163,7 @@ class StandaloneSuggestionStripTest {
     }
 
     @Test fun ordinaryTrustedWordStillSuppressesFuzzySpelling() {
-        ReflectionHelpers.setField(ime, "learnedUserWords", mapOf("juxtt" to 4))
+        ReflectionHelpers.setField(ime, "learnedUserWords", mapOf("juxtt" to 8))
         assertEquals(setOf("Juxtt"), typeAndDraw("juxtt").keys)
     }
 

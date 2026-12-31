@@ -382,7 +382,25 @@ object KeyboardPrefs {
             .unregisterOnSharedPreferenceChangeListener(listener)
     }
 
-    fun getLearnedUserWords(context: Context): Map<String, Int> {
+    const val ADAPTIVE = "adaptive_learning_enabled"
+    const val RESET_GENERATION = "adaptive_reset_generation"
+    fun adaptiveLearning(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        .getBoolean(ADAPTIVE, true)
+
+    fun setAdaptiveLearning(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(ADAPTIVE, enabled).apply()
+    }
+
+    fun resetAdaptiveLearning(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        prefs.edit().remove(KEY_LEARNED_USER_WORDS).remove(KEY_PERSONAL_LEARNING)
+            .putLong(RESET_GENERATION, prefs.getLong(RESET_GENERATION, 0) + 1).apply()
+    }
+
+    fun getLearnedUserWords(context: Context): Map<String, Int> =
+        if (adaptiveLearning(context)) storedWords(context) else emptyMap()
+
+    fun storedWords(context: Context): Map<String, Int> {
         val serialized = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_LEARNED_USER_WORDS, "")
             .orEmpty()
@@ -401,6 +419,7 @@ object KeyboardPrefs {
             .getString(KEY_LEARNED_USER_WORDS, "").orEmpty()
 
     fun recordLearnedUserWord(context: Context, rawWord: String): Map<String, Int> {
+        if (!adaptiveLearning(context)) return emptyMap()
         // Persist with a last-used day so eviction/decay can weigh recency, not just count.
         val stats = UserWordLearningEngine.decodeStats(rawLearnedUserWords(context))
         val nowDay = UserWordLearningEngine.dayOf(System.currentTimeMillis())
@@ -416,15 +435,27 @@ object KeyboardPrefs {
      * Decays the learned-word dictionary: words idle for 30+ days lose half their weight,
      * fully-decayed words are dropped. Cheap and idempotent — call on app/keyboard start.
      */
-    fun pruneLearnedUserWords(context: Context) {
-        val stats = UserWordLearningEngine.decodeStats(rawLearnedUserWords(context))
-        if (stats.isEmpty()) return
-        val nowDay = UserWordLearningEngine.dayOf(System.currentTimeMillis())
-        val pruned = UserWordLearningEngine.pruneDecay(stats, nowDay)
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_LEARNED_USER_WORDS, UserWordLearningEngine.encodeStats(pruned))
-            .apply()
+    fun pruneLearnedUserWords(context: Context, suspect: (String) -> Boolean, refresh: () -> Unit) {
+        if (!adaptiveLearning(context)) return
+        val snapshot = UserWordLearningEngine.decodeStats(rawLearnedUserWords(context))
+        if (snapshot.isEmpty()) return
+        val day = UserWordLearningEngine.dayOf(System.currentTimeMillis())
+        val cleaned = UserWordLearningEngine.pruneDecay(snapshot, day).filterKeys { !suspect(it) }
+        if (cleaned == snapshot) return
+        // Serialize with keyboard writes and reset on the UI thread. Never restore a removed entry.
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            if (!adaptiveLearning(context)) return@post
+            val live = UserWordLearningEngine.decodeStats(rawLearnedUserWords(context)).toMutableMap()
+            snapshot.forEach { (word, stat) ->
+                if (live[word] == stat) {
+                    val next = cleaned[word]
+                    if (next == null) live.remove(word) else live[word] = next
+                }
+            }
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString(KEY_LEARNED_USER_WORDS, UserWordLearningEngine.encodeStats(live)).apply()
+            refresh()
+        }
     }
 
     fun getCustomDictionaryEntries(context: Context): List<String> {
@@ -473,7 +504,10 @@ object KeyboardPrefs {
             .filter { ch -> ch.isLetterOrDigit() || ch in setOf('@', '.', '_', '-', '+', '#', '/', '&', '\'', ' ') }
     }
 
-    fun getPersonalLearning(context: Context): PersonalLearningEngine.LearningData {
+    fun getPersonalLearning(context: Context): PersonalLearningEngine.LearningData =
+        if (adaptiveLearning(context)) storedLearning(context) else PersonalLearningEngine.LearningData()
+
+    fun storedLearning(context: Context): PersonalLearningEngine.LearningData {
         val serialized = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_PERSONAL_LEARNING, "").orEmpty()
         return runCatching { PersonalLearningEngine.decode(serialized) }
@@ -481,6 +515,7 @@ object KeyboardPrefs {
     }
 
     fun savePersonalLearning(context: Context, data: PersonalLearningEngine.LearningData) {
+        if (!adaptiveLearning(context)) return
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_PERSONAL_LEARNING, PersonalLearningEngine.encode(data))
@@ -857,6 +892,14 @@ object KeyboardPrefs {
             .edit()
             .putBoolean(KEY_AUTOCORRECT_ENABLED, enabled)
             .apply()
+    }
+
+    private const val KEY_TRAINER = "rhotacism_trainer_enabled"
+    fun trainerEnabled(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        .getBoolean(KEY_TRAINER, false)
+
+    fun setTrainerEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_TRAINER, enabled).apply()
     }
 
     fun isSpeechToTextEnabled(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -1712,6 +1755,7 @@ object KeyboardPrefs {
             .putString(KEY_SPACEBAR_TEXT, DEFAULT_SPACEBAR_TEXT)
             .putInt(KEY_SPACEBAR_TEXT_SIZE_SP, DEFAULT_SPACEBAR_TEXT_SIZE_SP)
             .putBoolean(KEY_AUTOCORRECT_ENABLED, DEFAULT_AUTOCORRECT_ENABLED)
+            .putBoolean(KEY_TRAINER, false)
             .putBoolean(KEY_SPEECH_TO_TEXT_ENABLED, DEFAULT_SPEECH_TO_TEXT_ENABLED)
             .putBoolean(KEY_SENTENCE_CAPITALIZATION_ENABLED, DEFAULT_SENTENCE_CAPITALIZATION_ENABLED)
             .putBoolean(KEY_DOUBLE_SPACE_PERIOD_ENABLED, DEFAULT_DOUBLE_SPACE_PERIOD_ENABLED)
@@ -1746,6 +1790,7 @@ object KeyboardPrefs {
             .putBoolean(KEY_SENTENCE_CAPITALIZATION_ENABLED, DEFAULT_SENTENCE_CAPITALIZATION_ENABLED)
             .putInt(KEY_LONG_PRESS_DELAY_MS, DEFAULT_LONG_PRESS_DELAY_MS)
             .putInt(KEY_WRITER_COMMIT_DELAY_MS, DEFAULT_WRITER_COMMIT_DELAY_MS)
+            .putBoolean(KEY_TRAINER, false)
             .putBoolean(KEY_SPEECH_TO_TEXT_ENABLED, DEFAULT_SPEECH_TO_TEXT_ENABLED)
             .putBoolean(KEY_DOUBLE_SPACE_PERIOD_ENABLED, DEFAULT_DOUBLE_SPACE_PERIOD_ENABLED)
             .putBoolean(KEY_WEB_PANEL_PERIOD_HOLD_ENABLED, DEFAULT_WEB_PANEL_PERIOD_HOLD_ENABLED)
@@ -1786,7 +1831,7 @@ object KeyboardPrefs {
         KEY_AUTOCORRECT_ENABLED, KEY_SENTENCE_CAPITALIZATION_ENABLED,
         KEY_SHIFT_TAP_ACTION, KEY_SHIFT_DOUBLE_TAP_ACTION, KEY_SHIFT_HOLD_ACTION,
         KEY_ARROW_DOUBLE_TAP_WORD_JUMP, KEY_LONG_PRESS_DELAY_MS, KEY_WRITER_COMMIT_DELAY_MS,
-        KEY_SPEECH_TO_TEXT_ENABLED, KEY_DOUBLE_SPACE_PERIOD_ENABLED, KEY_WEB_PANEL_PERIOD_HOLD_ENABLED,
+        KEY_SPEECH_TO_TEXT_ENABLED, KEY_TRAINER, KEY_DOUBLE_SPACE_PERIOD_ENABLED, KEY_WEB_PANEL_PERIOD_HOLD_ENABLED,
         KEY_ENTER_LONG_PRESS_BEHAVIOR, KEY_ENTER_PRESS_BEHAVIOR,
         KEY_DOUBLE_TAP_DELETE_WORD_ENABLED, KEY_DOUBLE_TAP_DELETE_SENSITIVITY_MS,
         KEY_SELECTION_BACKSPACE_ENABLED, KEY_SELECTION_BACKSPACE_DOUBLE_CLEAR_ENABLED,

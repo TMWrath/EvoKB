@@ -346,6 +346,15 @@ class MainActivity : AppCompatActivity() {
                 KeyboardPrefs.setSpeechToTextEnabled(this@MainActivity, isChecked)
             }
         }
+        findViewById<SwitchCompat>(R.id.sw_trainer).apply {
+            isChecked = KeyboardPrefs.trainerEnabled(this@MainActivity)
+            val open = this@MainActivity.findViewById<Button>(R.id.btn_rhotacism_trainer)
+            open.visibility = if (isChecked) android.view.View.VISIBLE else android.view.View.GONE
+            setOnCheckedChangeListener { _, checked ->
+                KeyboardPrefs.setTrainerEnabled(this@MainActivity, checked)
+                open.visibility = if (checked) android.view.View.VISIBLE else android.view.View.GONE
+            }
+        }
         findViewById<Button>(R.id.btn_request_mic_permission).setOnClickListener {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
                 Toast.makeText(this, "Microphone permission is already enabled", Toast.LENGTH_SHORT).show()
@@ -488,6 +497,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<SwitchCompat>(R.id.sw_sentence_caps).isChecked = KeyboardPrefs.isSentenceCapitalizationEnabled(this)
         findViewById<SwitchCompat>(R.id.sw_arrow_word_jump).isChecked = KeyboardPrefs.isArrowDoubleTapWordJumpEnabled(this)
         findViewById<SwitchCompat>(R.id.sw_speech_to_text).isChecked = KeyboardPrefs.isSpeechToTextEnabled(this)
+        findViewById<SwitchCompat>(R.id.sw_trainer).isChecked = KeyboardPrefs.trainerEnabled(this)
         findViewById<SwitchCompat>(R.id.sw_double_space_period).isChecked = KeyboardPrefs.isDoubleSpacePeriodEnabled(this)
         findViewById<SwitchCompat>(R.id.sw_hold_delete).isChecked = KeyboardPrefs.isHoldDeleteEnabled(this)
 

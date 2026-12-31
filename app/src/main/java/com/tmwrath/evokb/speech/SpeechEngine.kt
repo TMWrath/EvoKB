@@ -6,6 +6,7 @@ interface SpeechEngine {
         fun onError(code: Int)
         fun onListeningStarted() {}
         fun onListeningStopped() {}
+        fun onProcessingChanged(active: Boolean) {}
         /** Real-time microphone loudness in dB (Android RMS, roughly -2..10). */
         fun onRmsChanged(rmsDb: Float) {}
     }

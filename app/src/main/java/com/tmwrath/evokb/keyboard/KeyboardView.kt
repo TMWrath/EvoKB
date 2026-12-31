@@ -764,6 +764,15 @@ class KeyboardView @JvmOverloads constructor(
         }
     }
 
+    private val statusTick = Runnable { if (speechProcessing) invalidate() }
+    var speechProcessing = false
+        set(value) {
+            if (field == value) return
+            field = value
+            removeCallbacks(statusTick)
+            invalidate()
+        }
+
     var speechListening: Boolean = false
         set(value) {
             if (field == value) return
@@ -2563,7 +2572,7 @@ class KeyboardView @JvmOverloads constructor(
         // static between input events — render it once into a bitmap and per tick
         // just blit it and redraw the row. Re-drawing every key 30x/sec for a
         // marquee was the main cause of device-wide jank with the row enabled.
-        if (scrollingRowOnlyAnimation()) {
+        if (!speechProcessing && scrollingRowOnlyAnimation()) {
             val cache = ensureSceneCache()
             if (cache != null) {
                 if (sceneCacheDirty) {
@@ -2581,7 +2590,7 @@ class KeyboardView @JvmOverloads constructor(
         // Plain typing: cache the static key grid and draw the suggestion bar live on top. The bar
         // changes every keystroke but the keys don't, so this keeps suggestion churn (and resting
         // frames) off the full-redraw path — only a real key/layout/theme change rebuilds the cache.
-        if (canCacheStaticKeys()) {
+        if (!speechProcessing && canCacheStaticKeys()) {
             val cache = ensureSceneCache()
             if (cache != null) {
                 if (sceneCacheDirty) {
@@ -3212,9 +3221,9 @@ class KeyboardView @JvmOverloads constructor(
                 // monochrome vector-like mark below so it inherits the hint color and glow.
                 val periodWebHint = key == '.' && webPanelPeriodHoldEnabled && !symbolMode && !themeEditorMode
                 val textY = labelRect.centerY() + textOffset
-                val suppressSpaceLabelForWave = key == ' ' && (speechListening || speechWaveformDemo)
-                if (suppressSpaceLabelForWave) {
-                    // Spacebar shows the live speech waveform instead of its label/hints.
+                val showSpeechStatus = key == ' ' && (speechProcessing || speechListening || speechWaveformDemo)
+                if (showSpeechStatus) {
+                    // Spacebar shows speech status instead of its label/hints.
                 } else if ((mainKey && signalLossKeyEffectActive) && signalLossTextEffect.intensity > 0f) {
                     drawSignalLossText(canvas, label, textX, textY, defaultTextColor, signalLossTextEffect, density)
                 } else {
@@ -3324,7 +3333,7 @@ class KeyboardView @JvmOverloads constructor(
                         }
                     }
                 }
-                if (key == ' ' && settingsSpacebarHoldEnabled && !suppressSpaceLabelForWave) {
+                if (key == ' ' && settingsSpacebarHoldEnabled && !showSpeechStatus) {
                     val savedSize = textPaint.textSize
                     val savedColor = textPaint.color
                     val savedTypeface = textPaint.typeface
@@ -3342,7 +3351,7 @@ class KeyboardView @JvmOverloads constructor(
                     textPaint.color = savedColor
                     textPaint.typeface = savedTypeface
                 }
-                if (key == ' ' && speechToTextSpacebarSectionEnabled && !suppressSpaceLabelForWave) {
+                if (key == ' ' && speechToTextSpacebarSectionEnabled && !showSpeechStatus) {
                     val savedSize = textPaint.textSize
                     val savedColor = textPaint.color
                     val savedTypeface = textPaint.typeface
@@ -3367,7 +3376,9 @@ class KeyboardView @JvmOverloads constructor(
                     textPaint.color = savedColor
                     textPaint.typeface = savedTypeface
                 }
-                if (suppressSpaceLabelForWave) {
+                if (showSpeechStatus && speechProcessing) {
+                    drawTranscribing(canvas, visualRect, density, defaultTextColor)
+                } else if (showSpeechStatus) {
                     val amps = if (speechListening) speechAmplitudes.toList() else demoWaveAmplitudes()
                     drawSpeechWaveform(canvas, visualRect, density, amps)
                 }
@@ -4131,6 +4142,27 @@ class KeyboardView @JvmOverloads constructor(
         canvas.drawLine(cx, bodyCy + r, cx, stemBottom, glyphPaint)
         val baseHalf = 0.17f * s
         canvas.drawLine(cx - baseHalf, stemBottom, cx + baseHalf, stemBottom, glyphPaint)
+    }
+
+    private val statusPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.DEFAULT_BOLD
+    }
+    private val statusFrames = arrayOf("Transcribing.", "Transcribing..", "Transcribing...")
+
+    private fun drawTranscribing(canvas: Canvas, rect: RectF, density: Float, tint: Int) {
+        val now = android.os.SystemClock.uptimeMillis()
+        val paint = statusPaint
+        paint.color = tint
+        paint.textSize = minOf(14f * density, rect.height() * 0.44f)
+        val width = paint.measureText(statusFrames.last())
+        if (width <= 0f) return
+        paint.textSize *= minOf(1f, rect.width() * 0.88f / width)
+        // Reserve the full ellipsis width so the word stays still between frames.
+        val x = rect.centerX() - paint.measureText(statusFrames.last()) / 2f
+        val y = rect.centerY() - (paint.ascent() + paint.descent()) / 2f
+        canvas.drawText(statusFrames[(now / 350L % statusFrames.size).toInt()], x, y, paint)
+        removeCallbacks(statusTick)
+        postDelayed(statusTick, 350L - now % 350L)
     }
 
     private fun drawSpeechWaveform(canvas: Canvas, rect: RectF, density: Float, amps: List<Float>) {

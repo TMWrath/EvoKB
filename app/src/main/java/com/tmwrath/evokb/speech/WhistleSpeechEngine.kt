@@ -19,7 +19,7 @@ import kotlin.math.sqrt
 class WhistleSpeechEngine(private val context: Context, private val listener: SpeechEngine.Listener) : SpeechEngine {
     private val handler = Handler(Looper.getMainLooper())
     private val session = LocalSpeechSession()
-    private var token = 0
+    @Volatile private var token = 0
     private var view: WebView? = null
     private var ready = false
     private var pending = false
@@ -45,6 +45,7 @@ class WhistleSpeechEngine(private val context: Context, private val listener: Sp
                             busy = false
                             pcm = ByteArray(0)
                             this@WhistleSpeechEngine.handler.removeCallbacks(timeout)
+                            listener.onProcessingChanged(false)
                             listener.onResult(text)
                             if (text.isBlank()) Toast.makeText(context, "No speech detected. Try again.", Toast.LENGTH_SHORT).show()
                         }
@@ -62,6 +63,12 @@ class WhistleSpeechEngine(private val context: Context, private val listener: Sp
                     if (uri.scheme != "https" || uri.host != "localhost") return denied()
                     Log.d("EvoWhistle", "Asset request: " + uri.path.orEmpty().replace(Regex("/audio/[0-9]+"), "/audio/session"))
                     val path = uri.path.orEmpty()
+                    if (path == "/hints/$token" && pcm.isNotEmpty()) {
+                        val json = runCatching { AcousticProfile.payload(context) }
+                            .getOrDefault("[]")
+                        return WebResourceResponse("application/json", "UTF-8", 200, "OK",
+                            mapOf("Cache-Control" to "no-store"), ByteArrayInputStream(json.toByteArray()))
+                    }
                     if (path == "/audio/$token") return WebResourceResponse("application/octet-stream", null, ByteArrayInputStream(pcm))
                     if (!path.startsWith("/voice/") || path.contains("..")) return denied()
                     return try {
@@ -150,7 +157,7 @@ class WhistleSpeechEngine(private val context: Context, private val listener: Sp
                         else {
                             pcm = output.toByteArray()
                             pending = true
-                            Toast.makeText(context, "Transcribing locally with Whistle…", Toast.LENGTH_SHORT).show()
+                            listener.onProcessingChanged(true)
                             handler.postDelayed(timeout, 120000)
                             dispatch()
                         }
@@ -192,6 +199,7 @@ class WhistleSpeechEngine(private val context: Context, private val listener: Sp
         view?.removeJavascriptInterface("EvoSpeech")
         view?.destroy()
         view = null
+        listener.onProcessingChanged(false)
         listener.onListeningStopped()
     }
 }

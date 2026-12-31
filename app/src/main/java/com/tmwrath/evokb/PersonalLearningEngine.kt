@@ -16,7 +16,8 @@ object PersonalLearningEngine {
 
     data class LearningData(
         val pending: Map<String, Map<String, Int>> = emptyMap(),
-        val rejected: Set<String> = emptySet()
+        val rejected: Set<String> = emptySet(),
+        val expires: Map<String, Int> = emptyMap()
     )
 
     /** Record a confirmed correction (suggestion tap or detected manual re-type). */
@@ -34,22 +35,29 @@ object PersonalLearningEngine {
                 .take(MAX_CORRECTION_PAIRS)
                 .associate { it.key to it.value }
         } else pending
-        return data.copy(pending = trimmed)
+        val key = rejectionKey(normOrig, normRepl)
+        return data.copy(pending = trimmed, rejected = data.rejected - key, expires = data.expires - key)
     }
 
     /** Record that the user explicitly rejected an autocorrection (undo backspace). */
     fun recordRejection(data: LearningData, original: String, replacement: String): LearningData {
         val key = rejectionKey(original, replacement)
-        val next = data.rejected + key
+        if (!isValidWord(normalize(original)) || !isValidWord(normalize(replacement))) return data
+        val next = (data.rejected - key) + key
         val trimmed = if (next.size > MAX_REJECTED_PAIRS) {
             next.drop(next.size - MAX_REJECTED_PAIRS).toSet()
         } else next
-        return data.copy(rejected = trimmed)
+        val orig = normalize(original)
+        val remaining = data.pending[orig].orEmpty() - normalize(replacement)
+        val pending = if (remaining.isEmpty()) data.pending - orig else data.pending + (orig to remaining)
+        return LearningData(pending, trimmed, data.expires.filterKeys { it in trimmed } + (key to (today() + 7)))
     }
 
     /** Returns true if this specific original→replacement autocorrect was previously rejected. */
     fun isRejected(data: LearningData, original: String, replacement: String): Boolean =
-        rejectionKey(original, replacement) in data.rejected
+        (data.expires[rejectionKey(original, replacement)] ?: 0) > today()
+
+    private fun today() = UserWordLearningEngine.dayOf(System.currentTimeMillis())
 
     /**
      * Returns the learned replacement suggestion for [word] if it has been confirmed enough times,
@@ -79,11 +87,12 @@ object PersonalLearningEngine {
     fun normalize(raw: String): String = raw.lowercase().filter { it in 'a'..'z' }
 
     // Serialization: one entry per line.
-    //   r:orig:repl          → rejected pair
+    //   r:orig:repl:endDay   → temporary rejection; undated legacy vetoes retire
     //   p:orig:repl:count    → pending correction count
     fun encode(data: LearningData): String = buildString {
         for (key in data.rejected) {
-            append("r:$key\n")
+            val end = data.expires[key] ?: continue
+            if (end > today()) append("r:$key:$end\n")
         }
         for ((orig, repls) in data.pending) {
             for ((repl, count) in repls) {
@@ -95,18 +104,20 @@ object PersonalLearningEngine {
     fun decode(serialized: String): LearningData {
         if (serialized.isBlank()) return LearningData()
         val pending = mutableMapOf<String, MutableMap<String, Int>>()
-        val rejected = mutableSetOf<String>()
+        val rejected = mutableMapOf<String, Int>()
         for (line in serialized.lineSequence()) {
             try {
                 when {
                     line.startsWith("r:") -> {
-                        val key = line.substring(2)
+                        val end = line.substringAfterLast(':').toIntOrNull() ?: continue
+                        if (end <= today() || end > today() + 7) continue
+                        val key = line.substring(2).substringBeforeLast(':')
                         // key must be "orig:repl" — both parts letters-only
                         val sep = key.indexOf(':')
                         if (sep > 0 && sep < key.lastIndex) {
                             val o = key.substring(0, sep)
                             val r = key.substring(sep + 1)
-                            if (isValidWord(o) && isValidWord(r)) rejected.add(key)
+                            if (isValidWord(o) && isValidWord(r)) rejected[key] = end
                         }
                     }
                     line.startsWith("p:") -> {
@@ -126,7 +137,7 @@ object PersonalLearningEngine {
                 // skip corrupt line
             }
         }
-        return LearningData(pending, rejected)
+        return LearningData(pending, rejected.keys, rejected)
     }
 
     private fun rejectionKey(original: String, replacement: String) =

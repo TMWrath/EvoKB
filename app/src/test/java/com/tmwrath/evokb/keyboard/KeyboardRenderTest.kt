@@ -21,6 +21,31 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [35], manifest = Config.NONE, qualifiers = "mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class KeyboardRenderTest {
+    @Test fun transcriptionReplacesOnlySpaceLabelAndRestoresIt() {
+        for (marquee in listOf(false, true)) {
+            val view = board(marquee).apply {
+                spacebarCustomTextEnabled = true
+                spacebarCustomText = "Normal"
+            }
+            val bounds = view.getKeyBoundsSnapshot()
+            val space = bounds.getValue(' ')
+            val letter = bounds.getValue('g')
+            val normal = draw(view, 160)
+            view.speechListening = true
+            val recording = draw(view, 160)
+            view.speechListening = false
+            view.speechProcessing = true
+            val busy = draw(view, 160)
+            assertTrue(!busy.cropPixels(space).contentEquals(normal.cropPixels(space)))
+            assertTrue(!busy.cropPixels(space).contentEquals(recording.cropPixels(space)))
+            assertArrayEquals(normal.cropPixels(letter), busy.cropPixels(letter))
+            SystemClock.sleep(350L)
+            assertTrue(!busy.cropPixels(space).contentEquals(draw(view, 160).cropPixels(space)))
+            view.speechProcessing = false
+            assertArrayEquals(normal.cropPixels(space), draw(view, 160).cropPixels(space))
+        }
+    }
+
     private fun board(marquee: Boolean = false) = KeyboardView(RuntimeEnvironment.getApplication()).apply {
         showScrollingTextRow = marquee
         gestureTypingEnabled = false
